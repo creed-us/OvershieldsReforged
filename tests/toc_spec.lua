@@ -74,7 +74,14 @@ end
 -- actually matters instead of its old proxy: Constants must load before anything that calls
 -- ns.CreateFrame while the file is still executing.
 function TestTocLoadOrder:testConstantsLoadsBeforeFramesAreBuilt()
-	for _, dependant in ipairs({ "Hibernate.lua", "FrameRegistry.lua", "UpdateQueue.lua", "Benchmark.lua" }) do
+	local dependants = {
+		"Addon.lua",
+		"Hibernate.lua",
+		"FrameRegistry.lua",
+		"UpdateQueue.lua",
+		"Benchmark.lua",
+	}
+	for _, dependant in ipairs(dependants) do
 		self:assertBefore("Constants.lua", dependant,
 			dependant .. " calls ns.CreateFrame at load time to build its frame")
 	end
@@ -110,15 +117,19 @@ function TestTocLoadOrder:testInstrumentationLoadsBeforeDebug()
 		"Debug.lua attaches itself as the instrumentation sink at load time")
 end
 
-function TestTocLoadOrder:testCoreLoadsBeforeItsDependants()
-	-- Options.lua does `function OvershieldsReforged:InitializeDatabase()` at load time,
-	-- indexing a global Core.lua creates. It has no guard and fails hard.
-	self:assertBefore("Core.lua", "Options.lua",
-		"Options.lua defines methods on the global addon object at load time")
-	self:assertBefore("Core.lua", "ChatCommands.lua",
-		"ChatCommands.lua reads the global addon object at load time")
-	self:assertBefore("Core.lua", "Benchmark.lua",
-		"Benchmark.lua mirrors its readback onto the global addon object at load time")
+function TestTocLoadOrder:testTheAddonObjectExistsBeforeItsDependants()
+	-- Addon.lua publishes the global `OvershieldsReforged`. Everything below hangs methods
+	-- off it, or reads it, while its own file is still executing. Options.lua does
+	-- `function OvershieldsReforged:InitializeDatabase()` at load time with no guard at all,
+	-- and fails hard.
+	--
+	-- Before Phase 1 this rule was written as "Core.lua first", because Core.lua was where
+	-- AceAddon:NewAddon ran. Core.lua is now just another dependant.
+	local dependants = { "Core.lua", "Options.lua", "ChatCommands.lua", "Benchmark.lua" }
+	for _, dependant in ipairs(dependants) do
+		self:assertBefore("Addon.lua", dependant,
+			dependant .. " uses the global addon object at load time")
+	end
 end
 
 TestEmbedsLoadOrder = {}
@@ -148,6 +159,18 @@ function TestEmbedsLoadOrder:testAceGuiLoadsBeforeAceConfig()
 	lu.assertNotNil(config, "AceConfig-3.0 is missing from embeds.xml")
 	lu.assertTrue(gui < config,
 		"AceGUI-3.0 must load before AceConfig-3.0, or AceConfigDialog errors on a clean install")
+end
+
+--- Phase 1 of the UI redesign removed these. Re-embedding one would be silent: the addon
+-- would keep working, just 39 KB heavier, and the saving would evaporate without a failing
+-- build. Cheapest possible guard against that.
+function TestEmbedsLoadOrder:testRetiredLibrariesStayRemoved()
+	local _, text = EmbedOrder()
+
+	for _, lib in ipairs({ "AceAddon-3.0", "AceConsole-3.0", "AceEvent-3.0" }) do
+		lu.assertNil(text:find(lib, 1, true),
+			lib .. " was removed in Phase 1; Addon.lua replaces it")
+	end
 end
 
 function TestEmbedsLoadOrder:testAceGuiIsNotAlphaGated()

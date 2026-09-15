@@ -9,6 +9,7 @@
 
 local SPECS = {
 	"toc_spec",
+	"addon_spec",
 	"unitcontext_spec",
 	"shieldstate_spec",
 	"anchorstrategy_spec",

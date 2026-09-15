@@ -50,6 +50,14 @@ function M.Reset()
 	M.memoryKB = 0
 	M.memoryUpdates = 0
 	M.addOns = { "Overshields_Reforged" }
+	M.chatMessages = {}
+
+	_G.SlashCmdList = {}
+	for key in pairs(_G) do
+		if type(key) == "string" and key:match("^SLASH_") then
+			_G[key] = nil
+		end
+	end
 
 	_G.UIParent = mock_frame.NewFrame({ name = "UIParent" })
 	_G.CompactPartyFrame = mock_frame.NewFrame({ name = "CompactPartyFrame" })
@@ -113,6 +121,13 @@ function M.Install()
 	_G.IsInRaid = function() return M.inRaid == true end
 	_G.IsInGroup = function() return M.inGroup == true end
 	_G.hooksecurefunc = function() end
+
+	-- Chat output. Addon.lua's Print writes here; specs read M.chatMessages.
+	_G.DEFAULT_CHAT_FRAME = {
+		AddMessage = function(_, message)
+			M.chatMessages[#M.chatMessages + 1] = message
+		end,
+	}
 
 	-- The load probe's clock. Specs advance M.profileMs to simulate elapsed load time;
 	-- unlike GetTime this is milliseconds, and the addon only ever reads differences.

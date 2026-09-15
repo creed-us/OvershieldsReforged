@@ -46,6 +46,18 @@ local function AddFrameMethods(widget)
 
 	function widget:SetScript(event, handler) Record(self, "SetScript", event, handler); self.scripts[event] = handler end
 	function widget:RegisterEvent(event) Record(self, "RegisterEvent", event); self.events[event] = true end
+	function widget:UnregisterEvent(event) Record(self, "UnregisterEvent", event); self.events[event] = nil end
+
+	--- Fires this frame's OnEvent handler, the way the client would.
+	-- Respects registration: a frame that has unregistered an event stops receiving it,
+	-- which is what makes "runs once per session" testable.
+	function widget:FireEvent(event, ...)
+		if not self.events[event] then return false end
+		local handler = self.scripts.OnEvent
+		if not handler then return false end
+		handler(self, event, ...)
+		return true
+	end
 end
 
 --- A plain Frame.

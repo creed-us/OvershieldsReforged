@@ -1,6 +1,7 @@
-local ADDON_NAME, ns = ...
-local AceAddon = LibStub("AceAddon-3.0")
-OvershieldsReforged = AceAddon:NewAddon(ADDON_NAME, "AceEvent-3.0", "AceConsole-3.0")
+local _, ns = ...
+
+-- The addon object itself is built in Addon.lua; this file supplies the two lifecycle
+-- methods it calls, plus the Blizzard hook and the event wiring.
 
 function OvershieldsReforged:OnInitialize()
 	self:InitializeDatabase()

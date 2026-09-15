@@ -41,10 +41,11 @@ past that, it has probably taken on a second job.
 |---|---|---|
 | `LoadProbe.lua` | 15 | when did this addon start loading? |
 | `Constants.lua` | 25 | which WoW globals do we alias for speed? |
+| `Addon.lua` | 113 | what is the addon object, and when do its lifecycle methods run? |
 | `Instrumentation.lua` | 26 | who, if anyone, is listening to diagnostics? |
 | `Utilities.lua` | 31 | is this frame safe to touch; is this setting on? |
 | `BarLifecycle.lua` | 197 | how do we hand a frame back to Blizzard? |
-| `Core.lua` | 58 | bootstrap, the Blizzard hook, event wiring |
+| `Core.lua` | 59 | the lifecycle methods, the Blizzard hook, event wiring |
 | `UnitContext.lua` | 43 | is this unit party, raid, or pet? |
 | `Hibernate.lua` | 121 | should we be doing anything at all right now? |
 | `ShieldState.lua` | 63 | shielded, overshielded, or neither? |
@@ -77,15 +78,16 @@ The exceptions are statements that execute *during load*:
   load-time bracket; starting any lower measures everything except the libraries. See
   rule 5.
 - **`Constants.lua` must load before anything that builds a frame during load.** That is
-  `Hibernate.lua`, `FrameRegistry.lua`, `UpdateQueue.lua` and `Benchmark.lua`, which each
-  call `ns.CreateFrame(...)` in their main chunk. It no longer has to be *first*, only
-  ahead of those.
+  `Addon.lua`, `Hibernate.lua`, `FrameRegistry.lua`, `UpdateQueue.lua` and `Benchmark.lua`,
+  which each call `ns.CreateFrame(...)` in their main chunk. It no longer has to be *first*,
+  only ahead of those.
 - **`Instrumentation.lua` must load before `Debug.lua`.** `Debug.lua` attaches itself as
   the instrumentation sink at load time.
-- **`Core.lua` must load before `Options.lua`, `ChatCommands.lua` and `Benchmark.lua`.**
-  All three define methods on the global `OvershieldsReforged`, which `Core.lua` creates via
-  AceAddon. `Options.lua` has no guard and fails hard if this is violated; a test asserts
-  the TOC order.
+- **`Addon.lua` must load before `Core.lua`, `Options.lua`, `ChatCommands.lua` and
+  `Benchmark.lua`.** It publishes the global `OvershieldsReforged`; all four hang methods off
+  that global, or read it, while their own file is still executing. `Options.lua` has no
+  guard and fails hard if this is violated; a test asserts the TOC order. This rule used to
+  name `Core.lua`, back when `AceAddon:NewAddon` ran there.
 - **`Benchmark.lua` must be the last entry**, below the alpha-gated `Debug.lua`, so that an
   alpha build and a release build measure the same span.
 

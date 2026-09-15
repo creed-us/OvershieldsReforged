@@ -4,8 +4,8 @@ A plan for replacing the options surface, a decision matrix for the Ace3 depende
 scoped proposal for diagnostics. Read `ARCHITECTURE.md` first — this document assumes its
 vocabulary and keeps its rules.
 
-**Decided:** Option C, §4. **Built so far:** the Phase 0 measurement probe, §6.1. Everything
-else is still a proposal.
+**Decided:** Option C, §4. **Done:** Phase 0 (the measurement probe, §6.1) and Phase 1
+(scaffolding, §5). Everything from Phase 2 on is still a proposal.
 
 Scope: the options UI, the settings-access seam behind it, and the debug window. The shield
 pipeline (`FrameDiscovery` → `UpdateQueue` → `FrameUpdate` → `AppearanceManager`) is not
@@ -22,6 +22,10 @@ Measured from the working tree, not estimated:
 | Addon code (all root `.lua`) | 2,522 | — |
 | `Libs/` total | 12,899 | 407,284 |
 | — of which exist only to draw options | 10,828 | 330,616 |
+
+These are the pre-Phase-1 figures, kept as written because §4's matrix is scored against
+them. Phase 1 has since removed AceAddon, AceConsole and AceEvent, taking `Libs/` to
+368,313 bytes.
 
 The options-only share is **AceGUI-3.0 (7,109 lines / 202 KB)**, **AceConfig-3.0 (3,263 /
 100 KB)** and **AceDBOptions-3.0 (456 / 21 KB)**. That is 84% of the library lines and 81%
@@ -178,7 +182,7 @@ The ranking is more robust than expected, and the two places it moves are both i
 
 | Layer | Verdict | Reasoning |
 |---|---|---|
-| **AceAddon + AceEvent + AceConsole** (39 KB, 1,021 lines) | **Replace now** | AceEvent has zero call sites. AceConsole is 2 slash registrations and 14 `Print`s. AceAddon is `NewAddon` plus a two-phase init we already drive off `PLAYER_LOGIN`. All three replace with ~70 lines. Best removed-to-written ratio in the project, and independent of the UI work — it can land first, on its own, with its own tests. |
+| **AceAddon + AceEvent + AceConsole** (39 KB, 1,021 lines) | **Done** — Phase 1 | AceEvent has zero call sites. AceConsole is 2 slash registrations and 14 `Print`s. AceAddon is `NewAddon` plus a two-phase init we already drive off `PLAYER_LOGIN`. All three replace with ~70 lines. Best removed-to-written ratio in the project, and independent of the UI work — it can land first, on its own, with its own tests. |
 | **AceDBOptions** (21 KB) | **Replace with the UI** | It exists to feed AceConfig. Our Profiles page replaces it at ~150 lines. |
 | **AceDB + CallbackHandler + LibStub** (38 KB, 1,050 lines) | **Keep** | It does real work: profile keys per character/class/spec, copy/reset/delete, default-stripping at logout so SavedVariables stay small. No hot-path cost (§1). Replacing it is ~250 lines *and* puts every existing user's settings at risk for zero measurable gain — G3 says don't. Note for later: the AceDB saved format is a plain nested table, so an in-house store can be made byte-compatible and swapped with no user migration whenever the release-engineering case for a zero-dependency addon becomes worth it. That option stays open; it just isn't this project. |
 
@@ -569,7 +573,7 @@ addon in a state that needs the next one to work.
 | Phase | Work | Done when |
 |---|---|---|
 | **0. Baseline** | Build the §6 probe, land it on `main`, freeze it, run ten interleaved reloads on a clean profile | Four medians recorded in this file under a Baseline heading |
-| **1. Scaffolding** | Replace AceAddon/AceEvent/AceConsole with ~70 lines; drop them from `embeds.xml` and `.pkgmeta` | Suite green; 39 KB gone; no behaviour change |
+| **1. Scaffolding** ✓ | `Addon.lua` (113 lines) replaces AceAddon/AceEvent/AceConsole; dropped from `embeds.xml` and `.pkgmeta`; `tests/addon_spec.lua` added | Done. 271 tests green, 38,971 bytes gone, chat output byte-identical to AceConsole's |
 | **2. Settings seam** | `ns.Settings.Get/Set` + a change-notification seam; move every consumer off direct `db.profile` access; retire the ad-hoc debounce in `Options.lua:31` | Nothing but the seam reads `db.profile`; specs cover validation |
 | **3. Preview surface** | `ns.BuildPreviewSurface(parent)` over the existing paint functions | Headless spec drives it through all three shield states and four anchor modes |
 | **4. Panel** | Widget kit, four pages, movable window; ship behind `/osr options2` beside the Ace panel for one release | Feature parity with the current schema, verified page by page |
