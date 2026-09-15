@@ -196,9 +196,17 @@ function M.Install()
 	return M
 end
 
---- Stand-in for the addon object Core.lua normally builds through AceAddon.
--- The pipeline reads OvershieldsReforged.db.profile and asks it whether a frame's unit
--- context is enabled; loading Core.lua for real would drag in the whole of Ace3.
+--- The namespace most recently built by load_addon.NewNamespace, so InstallAddonStub can
+-- bind the settings seam to the profile it was just handed. Set by the loader.
+M.ns = nil
+
+--- Stand-in for the addon object Addon.lua normally publishes.
+-- The pipeline asks it whether a frame's unit context is enabled; loading Core.lua for real
+-- would drag in the Blizzard hook.
+--
+-- Installing a profile also binds ns.Settings to it, mirroring InitializeDatabase, which
+-- creates the database and binds the seam in the same breath. A spec that sets up a profile
+-- and then finds the pipeline reading nil would be testing the harness, not the addon.
 -- @param opts .profile (table), .contextEnabled (boolean, default true)
 function M.InstallAddonStub(opts)
 	opts = opts or {}
@@ -222,6 +230,11 @@ function M.InstallAddonStub(opts)
 	end
 
 	_G.OvershieldsReforged = addon
+
+	if M.ns and M.ns.Settings then
+		M.ns.Settings.Bind(addon.db.profile)
+	end
+
 	return addon
 end
 

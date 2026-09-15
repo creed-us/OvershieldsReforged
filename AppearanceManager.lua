@@ -131,10 +131,10 @@ end
 -- Uses SetTexCoord for proper tiling based on frame dimensions (Bliz method).
 -- @param bar The status bar frame to style
 -- @param glowVisible true when overAbsorb glow is active on the parent frame
--- @param profile Optional db.profile table; when provided, skips the global lookup
+-- @param profile Optional profile table; when provided, skips the seam lookup
 function ns.ApplyAppearanceToBar(bar, glowVisible, profile)
 	if not bar or not bar.SetStatusBarColor then return end
-	local db = profile or OvershieldsReforged.db and OvershieldsReforged.db.profile
+	local db = profile or ns.Settings.Profile()
 	if not db then return end
 
 	local colorTable = glowVisible and db.overAbsorbColor or db.absorbColor
@@ -152,7 +152,7 @@ end
 -- so we clear cached state before applying to ensure our settings take effect.
 -- @param bar The status bar frame to style (may be Bliz-owned)
 -- @param glowVisible true when overAbsorb glow is active on the parent frame
--- @param profile Optional db.profile table
+-- @param profile Optional profile table
 function ns.ApplyAppearanceToNativeBar(bar, glowVisible, profile)
 	if not bar or bar:IsForbidden() then
 		return
@@ -165,7 +165,7 @@ function ns.ApplyAppearanceToNativeBar(bar, glowVisible, profile)
 		return
 	end
 
-	local db = profile or OvershieldsReforged.db and OvershieldsReforged.db.profile
+	local db = profile or ns.Settings.Profile()
 	if not db then return end
 
 	local colorTable = glowVisible and db.overAbsorbColor or db.absorbColor
@@ -186,10 +186,10 @@ end
 -- Tiles horizontally and clamps vertically so the texture spans the full bar height.
 -- @param overlay The status bar frame to style
 -- @param glowVisible true when overAbsorb glow is active on the parent frame
--- @param profile Optional db.profile table; when provided, skips the global lookup
+-- @param profile Optional profile table; when provided, skips the seam lookup
 function ns.ApplyAppearanceToOverlay(overlay, glowVisible, profile)
 	if not overlay or not overlay.SetStatusBarColor then return end
-	local db = profile or OvershieldsReforged.db and OvershieldsReforged.db.profile
+	local db = profile or ns.Settings.Profile()
 	if not db then return end
 
 	local colorTable = glowVisible and db.overAbsorbOverlayColor or db.overlayColor
@@ -207,7 +207,7 @@ end
 -- so we clear cached state before applying to ensure our settings take effect.
 -- @param overlay The status bar frame to style (may be Bliz-owned)
 -- @param glowVisible true when overAbsorb glow is active on the parent frame
--- @param profile Optional db.profile table
+-- @param profile Optional profile table
 function ns.ApplyAppearanceToNativeOverlay(overlay, glowVisible, profile)
 	if ns.FrameIsForbidden(overlay) then
 		return
@@ -220,7 +220,7 @@ function ns.ApplyAppearanceToNativeOverlay(overlay, glowVisible, profile)
 		return
 	end
 
-	local db = profile or OvershieldsReforged.db and OvershieldsReforged.db.profile
+	local db = profile or ns.Settings.Profile()
 	if not db then return end
 
 	local colorTable = glowVisible and db.overAbsorbOverlayColor or db.overlayColor
@@ -232,10 +232,10 @@ end
 
 --- Applies appearance settings (color, texture, blend mode) to the overAbsorb glow texture.
 -- @param glow The Texture (or Texture-like Frame) representing the overAbsorb glow
--- @param profile Optional db.profile table; when provided, skips the global lookup
+-- @param profile Optional profile table; when provided, skips the seam lookup
 function ns.ApplyAppearanceToOverAbsorbGlow(glow, profile)
 	if ns.FrameIsForbidden(glow) or not glow:IsVisible() then return end
-	local db = profile or OvershieldsReforged.db and OvershieldsReforged.db.profile
+	local db = profile or ns.Settings.Profile()
 	if not db then return end
 	local state = GetStyleState(glow)
 	local glowColor = db.overAbsorbGlowColor

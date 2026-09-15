@@ -42,24 +42,25 @@ past that, it has probably taken on a second job.
 | `LoadProbe.lua` | 15 | when did this addon start loading? |
 | `Constants.lua` | 25 | which WoW globals do we alias for speed? |
 | `Addon.lua` | 113 | what is the addon object, and when do its lifecycle methods run? |
+| `Settings.lua` | 145 | where do settings live, and who cares when they change? |
 | `Instrumentation.lua` | 26 | who, if anyone, is listening to diagnostics? |
 | `Utilities.lua` | 31 | is this frame safe to touch; is this setting on? |
 | `BarLifecycle.lua` | 197 | how do we hand a frame back to Blizzard? |
 | `Core.lua` | 59 | the lifecycle methods, the Blizzard hook, event wiring |
 | `UnitContext.lua` | 43 | is this unit party, raid, or pet? |
-| `Hibernate.lua` | 121 | should we be doing anything at all right now? |
+| `Hibernate.lua` | 125 | should we be doing anything at all right now? |
 | `ShieldState.lua` | 63 | shielded, overshielded, or neither? |
 | `AnchorStrategy.lua` | 37 | where does a bar sit for a given anchor mode? |
 | `ProfileDefaults.lua` | 36 | what does a fresh profile look like? |
 | `ProfileMigration.lua` | 61 | how does an old saved profile become a current one? |
 | `GlowTextureCatalog.lua` | 58 | which glow textures do we offer? (data only) |
 | `OptionsDropdowns.lua` | 79 | what goes in the texture dropdowns, incl. LibSharedMedia? |
-| `Options.lua` | 301 | the AceConfig schema and database setup |
+| `Options.lua` | 261 | the AceConfig schema and database setup |
 | `ChatCommands.lua` | 107 | `/osr` handling |
 | `FrameRegistry.lua` | 102 | which frames have bars, and how are they released? |
 | `UpdateQueue.lua` | 145 | batching, retries, and the OnUpdate driver |
 | `FrameUpdate.lua` | 203 | what does this one frame need? |
-| `FrameDiscovery.lua` | 129 | which frames are worth processing? |
+| `FrameDiscovery.lua` | 133 | which frames are worth processing? |
 | `AppearanceManager.lua` | 286 | how is a bar actually painted? |
 | `Debug.lua` | 410 | alpha-only counters and diagnostics window |
 | `Benchmark.lua` | 195 | what did this build cost to load, and how does that compare? |
@@ -76,7 +77,7 @@ The exceptions are statements that execute *during load*:
 
 - **`LoadProbe.lua` must be the very first entry, above `embeds.xml`.** It opens the
   load-time bracket; starting any lower measures everything except the libraries. See
-  rule 5.
+  rule 6.
 - **`Constants.lua` must load before anything that builds a frame during load.** That is
   `Addon.lua`, `Hibernate.lua`, `FrameRegistry.lua`, `UpdateQueue.lua` and `Benchmark.lua`,
   which each call `ns.CreateFrame(...)` in their main chunk. It no longer has to be *first*,
@@ -88,6 +89,8 @@ The exceptions are statements that execute *during load*:
   that global, or read it, while their own file is still executing. `Options.lua` has no
   guard and fails hard if this is violated; a test asserts the TOC order. This rule used to
   name `Core.lua`, back when `AceAddon:NewAddon` ran there.
+- **`Settings.lua` must load before `Hibernate.lua` and `FrameDiscovery.lua`.** Both
+  register a change listener in their main chunk. See rule 5.
 - **`Benchmark.lua` must be the last entry**, below the alpha-gated `Debug.lua`, so that an
   alpha build and a release build measure the same span.
 
@@ -125,7 +128,31 @@ positioning *handlers*. Presentation and behaviour legitimately live apart, but 
 sets must not drift — a label with no handler silently falls back to default positioning.
 `TestAnchorModeCoverage` fails if they diverge.
 
-### 5. The load bracket is frozen
+### 5. Nothing reads `db.profile` except the seam
+
+`Settings.lua` owns the active profile. Pipeline code calls `ns.Settings.Profile()` once per
+hook fire, batch cycle or full refresh and passes the table down; single settings are read
+with `ns.Settings.Get(key)` and written with `ns.Settings.Set(key, value)`. The only file
+that still touches `OvershieldsReforged.db.profile` is `Options.lua`, at the two points where
+it binds the seam — creating the database, and switching profile.
+
+That is what makes the data layer swappable: replacing AceDB later means changing who calls
+`Bind`, and nothing else. Reaching around it re-creates the coupling that made it worth
+building.
+
+Two kinds of listener, and the difference is load-bearing:
+
+- `OnChangedNow` runs synchronously on every change. `Hibernate.lua` uses it, because the
+  frame-scope toggles decide whether the addon should run at all and every deferred listener
+  downstream checks `ns.hibernating`.
+- `OnChanged` coalesces onto the last change in a burst. `FrameDiscovery.lua` uses it to
+  repaint every visible frame; dragging a colour picker writes once per mouse movement.
+
+The coalescing window used to be a private debounce inside `Options.lua`, which meant a
+setting changed from anywhere else refreshed nothing. `tests/settings_spec.lua` covers the
+ordering and the coalescing; a mutation that collapses the two lists into one fails it.
+
+### 6. The load bracket is frozen
 
 `LoadProbe.lua` reads the clock; `Benchmark.lua` reads it again and stores the difference.
 Those two statements exist to compare one build against another, which only works while both

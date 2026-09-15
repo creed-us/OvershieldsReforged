@@ -13,7 +13,7 @@ ns.hibernateOverride = nil
 local function ComputeAutoHibernateState()
 	-- Guard: if Core.lua failed to initialize (e.g. due to a missing library), treat as hibernate.
 	if not OvershieldsReforged then return true end
-	local profile = OvershieldsReforged.db and OvershieldsReforged.db.profile
+	local profile = ns.Settings.Profile()
 	if not profile then
 		return true
 	end
@@ -102,6 +102,10 @@ function ns.EvaluateHibernation()
 		end
 	end
 end
+
+-- Frame-scope toggles decide whether the addon should run at all, and every deferred
+-- listener downstream checks ns.hibernating — so this one runs synchronously, ahead of them.
+ns.Settings.OnChangedNow(ns.EvaluateHibernation)
 
 --- Sets the manual hibernate override and re-evaluates.
 -- @param value true = force hibernate, false = force active, nil = return to auto

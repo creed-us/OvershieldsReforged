@@ -32,7 +32,7 @@ function addon:HandleSlashCommand(input)
 	end
 
     if command == "status" or command == "s" then
-        local profile = self.db and self.db.profile
+        local profile = ns.Settings.Profile()
         if not profile then
             self:Print("Status unavailable (database not initialized).")
             return

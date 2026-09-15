@@ -17,6 +17,7 @@ embeds.xml
 
 Constants.lua
 Addon.lua
+Settings.lua
 Instrumentation.lua
 Utilities.lua
 BarLifecycle.lua

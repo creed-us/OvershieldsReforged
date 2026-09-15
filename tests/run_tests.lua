@@ -15,6 +15,7 @@ local SPECS = {
 	"anchorstrategy_spec",
 	"utilities_spec",
 	"instrumentation_spec",
+	"settings_spec",
 	"benchmark_spec",
 	"debug_sink_spec",
 	"glowtexturecatalog_spec",

@@ -2,7 +2,7 @@ local _, ns = ...
 
 --- Processes a single frame for appearance updates.
 -- @param frame The compact unit frame to process
--- @param profile The active db.profile table
+-- @param profile The active profile table
 local function ProcessFrame(frame, profile)
 	if ns.FrameIsForbidden(frame) or not frame.displayedUnit or not ns.IsKnownCompactUnitFrame(frame) then return end
 
@@ -95,7 +95,7 @@ end
 function ns.UpdateAllFrameAppearances()
 	if ns.hibernating then return end
 
-	local profile = OvershieldsReforged.db and OvershieldsReforged.db.profile
+	local profile = ns.Settings.Profile()
 	if not profile then
 		return
 	end
@@ -127,3 +127,7 @@ function ns.UpdateAllFrameAppearances()
 		HideCachedBarsByPredicate(IsPetUnit)
 	end
 end
+
+-- Repainting every visible frame is the expensive reaction, so it coalesces: dragging a
+-- colour picker writes once per mouse movement and refreshes once at the end.
+ns.Settings.OnChanged(ns.UpdateAllFrameAppearances)

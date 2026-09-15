@@ -12,6 +12,7 @@ local mock_frame = require("mock_frame")
 
 local FILES = {
 	"Constants.lua",
+	"Settings.lua",
 	"Instrumentation.lua",
 	"Utilities.lua",
 	"BarLifecycle.lua",

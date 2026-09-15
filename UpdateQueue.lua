@@ -36,7 +36,7 @@ end
 -- Frames whose healthBar is not yet available are retried on subsequent cycles
 -- up to MAX_RETRIES times before being dropped.
 batchFrame:SetScript("OnUpdate", function()
-	local profile = OvershieldsReforged.db and OvershieldsReforged.db.profile
+	local profile = ns.Settings.Profile()
 	if not profile then return end
 
 	local now = ns.GetTime()

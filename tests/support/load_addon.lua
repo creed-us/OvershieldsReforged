@@ -98,6 +98,9 @@ function M.NewNamespace(files, opts)
 		M.LoadIntoNamespace(ns, path)
 	end
 
+	-- InstallAddonStub binds the settings seam, and needs to know which namespace to bind.
+	wow_stub.ns = ns
+
 	-- Attach the recorder the way Debug.lua does in an alpha build, so specs can assert
 	-- that instrumentation still fires from the real call sites.
 	--
@@ -105,6 +108,13 @@ function M.NewNamespace(files, opts)
 	-- table and registers its own handler, and attaching here would detach it again.
 	if ns.SetInstrumentationHandler and ns.Debug and ns.Debug.Record then
 		ns.SetInstrumentationHandler(ns.Debug.Record)
+	end
+
+	-- An addon stub installed via opts.addon predates the files, so Settings didn't exist to
+	-- bind at the time. Catch it up.
+	local addon = _G.OvershieldsReforged
+	if opts and opts.addon and ns.Settings and addon and addon.db then
+		ns.Settings.Bind(addon.db.profile)
 	end
 
 	return ns, wow_stub

@@ -21,7 +21,7 @@ function OvershieldsReforged:OnEnable()
 			return
 		end
 
-		local profile = OvershieldsReforged.db and OvershieldsReforged.db.profile
+		local profile = ns.Settings.Profile()
 		if profile and profile.anchorModeShielded == "health_right" then
 			ns.EnforceNativeAbsorbVisibility(frame, profile)
 		end

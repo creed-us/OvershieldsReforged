@@ -13,6 +13,7 @@ local mock_frame = require("mock_frame")
 
 local FILES = {
 	"Constants.lua",
+	"Settings.lua",
 	"Instrumentation.lua",
 	"Utilities.lua",
 	"BarLifecycle.lua",
@@ -134,7 +135,10 @@ function TestApplyAppearanceToBar:testFallsBackToTheDatabaseProfileWhenNoneIsPas
 end
 
 function TestApplyAppearanceToBar:testDoesNothingWhenNoProfileExistsAtAll()
-	_G.OvershieldsReforged.db.profile = nil
+	-- The state before InitializeDatabase has run. Unbinding the seam is how that is
+	-- expressed now; nilling db.profile no longer represents anything, because nothing
+	-- reads it.
+	self.ns.Settings.Bind(nil)
 
 	self.ns.ApplyAppearanceToBar(self.bar, false, nil)
 

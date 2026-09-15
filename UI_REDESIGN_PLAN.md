@@ -4,8 +4,9 @@ A plan for replacing the options surface, a decision matrix for the Ace3 depende
 scoped proposal for diagnostics. Read `ARCHITECTURE.md` first — this document assumes its
 vocabulary and keeps its rules.
 
-**Decided:** Option C, §4. **Done:** Phase 0 (the measurement probe, §6.1) and Phase 1
-(scaffolding, §5). Everything from Phase 2 on is still a proposal.
+**Decided:** Option C, §4. **Done:** Phases 0–2 — the measurement probe (§6.1), the
+scaffolding replacement (§5) and the settings seam. Everything from Phase 3 on is still a
+proposal.
 
 Scope: the options UI, the settings-access seam behind it, and the debug window. The shield
 pipeline (`FrameDiscovery` → `UpdateQueue` → `FrameUpdate` → `AppearanceManager`) is not
@@ -574,7 +575,7 @@ addon in a state that needs the next one to work.
 |---|---|---|
 | **0. Baseline** | Build the §6 probe, land it on `main`, freeze it, run ten interleaved reloads on a clean profile | Four medians recorded in this file under a Baseline heading |
 | **1. Scaffolding** ✓ | `Addon.lua` (113 lines) replaces AceAddon/AceEvent/AceConsole; dropped from `embeds.xml` and `.pkgmeta`; `tests/addon_spec.lua` added | Done. 271 tests green, 38,971 bytes gone, chat output byte-identical to AceConsole's |
-| **2. Settings seam** | `ns.Settings.Get/Set` + a change-notification seam; move every consumer off direct `db.profile` access; retire the ad-hoc debounce in `Options.lua:31` | Nothing but the seam reads `db.profile`; specs cover validation |
+| **2. Settings seam** ✓ | `Settings.lua` (145 lines): `Profile/Get/Set`, validation on read, and two-tier change notification; nine modules repointed; the `Options.lua` debounce retired | Done. 294 tests green; `Options.lua` touches `db.profile` only where it binds the seam |
 | **3. Preview surface** | `ns.BuildPreviewSurface(parent)` over the existing paint functions | Headless spec drives it through all three shield states and four anchor modes |
 | **4. Panel** | Widget kit, four pages, movable window; ship behind `/osr options2` beside the Ace panel for one release | Feature parity with the current schema, verified page by page |
 | **5. Retire** | Delete `Options.lua`/`OptionsDropdowns.lua`, remove AceConfig/AceGUI/AceDBOptions; re-run §6 | 361 KB gone; measurements recorded next to the baseline |

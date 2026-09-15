@@ -15,6 +15,7 @@ local mock_frame = require("mock_frame")
 
 local FILES = {
 	"Constants.lua",
+	"Settings.lua",
 	"Instrumentation.lua",
 	"Utilities.lua",
 	"BarLifecycle.lua",
@@ -217,9 +218,9 @@ function TestRefreshGuards:testDoesNothingWhileHibernating()
 end
 
 function TestRefreshGuards:testDoesNothingWithoutAProfile()
-	local ns, _, addon, queued = NewDiscovery()
+	local ns, _, _, queued = NewDiscovery()
 	_G.CompactPartyFrame.flowFrames = { NewMemberFrame(1) }
-	addon.db.profile = nil
+	ns.Settings.Bind(nil)
 
 	ns.UpdateAllFrameAppearances()
 

@@ -14,6 +14,7 @@ local mock_frame = require("mock_frame")
 -- that these tests deliberately replace with a controllable stub.
 local FILES = {
 	"Constants.lua",
+	"Settings.lua",
 	"Instrumentation.lua",
 	"Utilities.lua",
 	"BarLifecycle.lua",
@@ -213,9 +214,9 @@ function TestBatchCycle:testCountsARetrySuccessWhenALaterPassWorks()
 end
 
 function TestBatchCycle:testDoesNothingWithoutAProfile()
-	local ns, stub, addon, processed = NewQueue()
+	local ns, stub, _, processed = NewQueue()
 	ns.QueueCompactUnitFrameUpdate(NewKnownFrame())
-	addon.db.profile = nil
+	ns.Settings.Bind(nil)
 
 	RunBatchCycle(stub)
 

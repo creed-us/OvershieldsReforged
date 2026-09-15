@@ -64,7 +64,7 @@ function ns.EnforceNativeAbsorbVisibility(frame, profile)
 		return
 	end
 
-	local db = profile or OvershieldsReforged.db and OvershieldsReforged.db.profile
+	local db = profile or ns.Settings.Profile()
 	if not db then
 		return
 	end
@@ -144,7 +144,7 @@ end
 -- Note: re-checks IsFrameContextEnabled even though QueueCompactUnitFrameUpdate already
 -- checked it at queue time — a toggle can flip between queueing and batch processing.
 -- @param frame The compact unit frame to update
--- @param profile The active db.profile table
+-- @param profile The active profile table
 -- @return true if the frame was processed (or intentionally skipped), false if unready for retry
 function ns.ProcessQueuedFrame(frame, profile)
 	if ns.FrameIsForbidden(frame) then

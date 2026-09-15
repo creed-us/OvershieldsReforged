@@ -16,28 +16,6 @@ StaticPopupDialogs["OVERSHIELDS_REFORGED_RELOAD_ANCHOR"] = {
 	preferredIndex = 2,
 }
 
---- Callback invoked whenever appearance settings are modified.
--- Triggers update of appearance for all visible compact unit frames.
-local pendingAppearanceRefreshToken = 0
-
-local function OnAppearanceChanged()
-	-- Re-evaluate hibernate when frame-scope toggles change.
-	if ns.EvaluateHibernation then
-		ns.EvaluateHibernation()
-	end
-
-	local delay = 0.01 -- >0 to prevent perf. tank while changing appearance in options
-	pendingAppearanceRefreshToken = pendingAppearanceRefreshToken + 1
-	local refreshToken = pendingAppearanceRefreshToken
-
-	C_Timer.After(delay, function()
-		if refreshToken ~= pendingAppearanceRefreshToken then
-			return
-		end
-		ns.UpdateAllFrameAppearances()
-	end)
-end
-
 --- Static blend mode map.
 local BLEND_MODES = {
 	["ADD"] = "Add",
@@ -50,21 +28,25 @@ local BLEND_MODES = {
 function OvershieldsReforged:InitializeDatabase()
 	self.db = AceDB:New("OvershieldsReforgedDB", ns.ProfileDefaults, true)
 	ns.MigrateProfile(self.db.profile)
-	ns.NormalizeAnchorModeSettings(self.db and self.db.profile)
+	ns.NormalizeAnchorModeSettings(self.db.profile)
+	ns.Settings.Bind(self.db.profile)
 
 	-- Clean up caches and re-apply appearance when the active profile changes.
+	-- A profile switch replaces the whole table rather than editing keys, so it re-binds
+	-- and announces once instead of going through Settings.Set.
 	local function OnProfileChanged()
 		ns.MigrateProfile(self.db.profile)
-		ns.NormalizeAnchorModeSettings(self.db and self.db.profile)
+		ns.NormalizeAnchorModeSettings(self.db.profile)
+		ns.Settings.Bind(self.db.profile)
+
 		if ns.ReleaseAllBars then
 			ns.ReleaseAllBars()
 		end
 		if ns.wipeStyleCache then
 			ns.wipeStyleCache()
 		end
-		if ns.UpdateAllFrameAppearances then
-			ns.UpdateAllFrameAppearances()
-		end
+
+		ns.Settings.NotifyChanged()
 	end
 
 	self.db.RegisterCallback(self, "OnProfileChanged", OnProfileChanged)
@@ -95,12 +77,11 @@ function OvershieldsReforged:SetupOptions()
 					width = 0.5,
 					hasAlpha = true,
 					get = function()
-						local c = self.db.profile[colorKey]
+						local c = ns.Settings.Get(colorKey)
 						return c.r, c.g, c.b, c.a
 					end,
 					set = function(_, r, g, b, a)
-						self.db.profile[colorKey] = { r = r, g = g, b = b, a = a }
-						OnAppearanceChanged()
+						ns.Settings.Set(colorKey, { r = r, g = g, b = b, a = a })
 					end,
 				},
 				texture = {
@@ -108,10 +89,9 @@ function OvershieldsReforged:SetupOptions()
 					name = "Texture",
 					order = 1,
 					values = textureValuesFn,
-					get = function() return self.db.profile[textureKey] end,
+					get = function() return ns.Settings.Get(textureKey) end,
 					set = function(_, value)
-						self.db.profile[textureKey] = value
-						OnAppearanceChanged()
+						ns.Settings.Set(textureKey, value)
 					end,
 				},
 				blendMode = {
@@ -120,10 +100,9 @@ function OvershieldsReforged:SetupOptions()
 					order = 2,
 					width = 0.5,
 					values = BLEND_MODES,
-					get = function() return self.db.profile[blendModeKey] end,
+					get = function() return ns.Settings.Get(blendModeKey) end,
 					set = function(_, value)
-						self.db.profile[blendModeKey] = value
-						OnAppearanceChanged()
+						ns.Settings.Set(blendModeKey, value)
 					end,
 				},
 				reset = {
@@ -134,10 +113,9 @@ function OvershieldsReforged:SetupOptions()
 					width = 0.5,
 					func = function()
 						local p = ns.ProfileDefaults.profile
-						self.db.profile[colorKey]     = p[colorKey]
-						self.db.profile[textureKey]   = p[textureKey]
-						self.db.profile[blendModeKey] = p[blendModeKey]
-						OnAppearanceChanged()
+						ns.Settings.Set(colorKey, p[colorKey])
+						ns.Settings.Set(textureKey, p[textureKey])
+						ns.Settings.Set(blendModeKey, p[blendModeKey])
 					end,
 				},
 			},
@@ -187,10 +165,9 @@ function OvershieldsReforged:SetupOptions()
 						name = "Party",
 						desc = "While enabled, raid-style party frames will be modified.",
 						order = 1,
-						get = function() return self.db.profile.enableParty ~= false end,
+						get = function() return ns.Settings.Get("enableParty") ~= false end,
 						set = function(_, value)
-							self.db.profile.enableParty = value
-							OnAppearanceChanged()
+							ns.Settings.Set("enableParty", value)
 						end,
 					},
 					enableRaid = {
@@ -198,10 +175,9 @@ function OvershieldsReforged:SetupOptions()
 						name = "Raid",
 						desc = "While enabled, raid frames will be modified.",
 						order = 2,
-						get = function() return self.db.profile.enableRaid ~= false end,
+						get = function() return ns.Settings.Get("enableRaid") ~= false end,
 						set = function(_, value)
-							self.db.profile.enableRaid = value
-							OnAppearanceChanged()
+							ns.Settings.Set("enableRaid", value)
 						end,
 					},
 					enablePets = {
@@ -209,10 +185,9 @@ function OvershieldsReforged:SetupOptions()
 						name = "Pets",
 						desc = "While enabled, raid-style pet frames will be modified.",
 						order = 3,
-						get = function() return self.db.profile.enablePets ~= false end,
+						get = function() return ns.Settings.Get("enablePets") ~= false end,
 						set = function(_, value)
-							self.db.profile.enablePets = value
-							OnAppearanceChanged()
+							ns.Settings.Set("enablePets", value)
 						end,
 					},
 					anchorHeader = {
@@ -228,16 +203,9 @@ function OvershieldsReforged:SetupOptions()
 						order = 11,
 						width = "full",
 						values = ns.AnchorModeLabels,
-						get = function()
-							local value = self.db.profile.anchorModeShielded
-							if not ns.IsValidAnchorMode(value) then
-								return ns.ProfileDefaults.profile.anchorModeShielded
-							end
-							return value
-						end,
+						get = function() return ns.Settings.Get("anchorModeShielded") end,
 						set = function(_, value)
-							self.db.profile.anchorModeShielded = value
-							OnAppearanceChanged()
+							ns.Settings.Set("anchorModeShielded", value)
 							StaticPopup_Show("OVERSHIELDS_REFORGED_RELOAD_ANCHOR")
 						end,
 					},
@@ -249,16 +217,9 @@ function OvershieldsReforged:SetupOptions()
 						order = 12,
 						width = "full",
 						values = ns.AnchorModeLabels,
-						get = function()
-							local value = self.db.profile.anchorModeOvershielded
-							if not ns.IsValidAnchorMode(value) then
-								return ns.ProfileDefaults.profile.anchorModeOvershielded
-							end
-							return value
-						end,
+						get = function() return ns.Settings.Get("anchorModeOvershielded") end,
 						set = function(_, value)
-							self.db.profile.anchorModeOvershielded = value
-							OnAppearanceChanged()
+							ns.Settings.Set("anchorModeOvershielded", value)
 							StaticPopup_Show("OVERSHIELDS_REFORGED_RELOAD_ANCHOR")
 						end,
 					},
@@ -286,8 +247,7 @@ end
 -- @param unit Unit token (e.g., "party1", "raid3", "partypet1")
 -- @return boolean true when updates should run for this unit
 function OvershieldsReforged:IsUnitContextEnabled(unit)
-	local profile = self.db and self.db.profile
-	return ns.IsUnitContextEnabledFromProfile(profile, unit)
+	return ns.IsUnitContextEnabledFromProfile(ns.Settings.Profile(), unit)
 end
 
 --- Returns whether the addon should run for the provided compact unit frame.

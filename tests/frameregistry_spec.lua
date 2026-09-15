@@ -13,6 +13,7 @@ local mock_frame = require("mock_frame")
 -- to; CompactUnitFrame.lua is not needed here any more.
 local FILES = {
 	"Constants.lua",
+	"Settings.lua",
 	"Instrumentation.lua",
 	"Utilities.lua",
 	"BarLifecycle.lua",
