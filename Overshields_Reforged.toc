@@ -37,6 +37,7 @@ UpdateQueue.lua
 FrameUpdate.lua
 FrameDiscovery.lua
 AppearanceManager.lua
+Preview.lua
 #@alpha@
 Debug.lua
 #@end-alpha@

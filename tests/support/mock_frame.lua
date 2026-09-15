@@ -44,6 +44,15 @@ local function AddFrameMethods(widget)
 	function widget:GetFrameLevel() return self.frameLevel or 1 end
 	function widget:SetFrameLevel(level) Record(self, "SetFrameLevel", level); self.frameLevel = level end
 
+	--- Textures are created through their parent, not CreateFrame, so the preview surface
+	-- needs this to build its glow. Children are recorded for specs that want to find them.
+	function widget:CreateTexture(name, layer)
+		local texture = M.NewTexture({ name = name, parent = self, shown = false })
+		texture.layer = layer
+		self.textures[#self.textures + 1] = texture
+		return texture
+	end
+
 	function widget:SetScript(event, handler) Record(self, "SetScript", event, handler); self.scripts[event] = handler end
 	function widget:RegisterEvent(event) Record(self, "RegisterEvent", event); self.events[event] = true end
 	function widget:UnregisterEvent(event) Record(self, "UnregisterEvent", event); self.events[event] = nil end
@@ -67,6 +76,7 @@ function M.NewFrame(opts)
 		calls = {},
 		scripts = {},
 		events = {},
+		textures = {},
 		name = opts.name,
 		parent = opts.parent,
 		forbidden = opts.forbidden == true,

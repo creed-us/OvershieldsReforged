@@ -62,6 +62,7 @@ past that, it has probably taken on a second job.
 | `FrameUpdate.lua` | 203 | what does this one frame need? |
 | `FrameDiscovery.lua` | 133 | which frames are worth processing? |
 | `AppearanceManager.lua` | 286 | how is a bar actually painted? |
+| `Preview.lua` | 151 | what would these settings look like on a real frame? |
 | `Debug.lua` | 410 | alpha-only counters and diagnostics window |
 | `Benchmark.lua` | 195 | what did this build cost to load, and how does that compare? |
 
@@ -77,7 +78,7 @@ The exceptions are statements that execute *during load*:
 
 - **`LoadProbe.lua` must be the very first entry, above `embeds.xml`.** It opens the
   load-time bracket; starting any lower measures everything except the libraries. See
-  rule 6.
+  rule 7.
 - **`Constants.lua` must load before anything that builds a frame during load.** That is
   `Addon.lua`, `Hibernate.lua`, `FrameRegistry.lua`, `UpdateQueue.lua` and `Benchmark.lua`,
   which each call `ns.CreateFrame(...)` in their main chunk. It no longer has to be *first*,
@@ -152,7 +153,30 @@ The coalescing window used to be a private debounce inside `Options.lua`, which 
 setting changed from anywhere else refreshed nothing. `tests/settings_spec.lua` covers the
 ordering and the coalescing; a mutation that collapses the two lists into one fails it.
 
-### 6. The load bracket is frozen
+### 6. The preview is not a mock
+
+`Preview.lua` builds a replica compact unit frame for the options panel, and paints it by
+calling the pipeline's own functions — `ApplyAnchorStrategy`, `ShouldUseNativeVisualOnly`,
+`ApplyAppearanceToBar` and friends. **Nothing in it may draw a shield bar by hand.** A
+hand-drawn approximation drifts from the real thing within two releases, and a preview that
+lies is worse than no preview; painting through the same functions makes drift impossible
+rather than merely unlikely.
+
+Two consequences that look like tidying opportunities and are not:
+
+- The replica is **not** registered in `ns.absorbCache` / `ns.overlayCache`. Those mean
+  "frames we took over from Blizzard and owe back", which the preview is not, and
+  `CleanupStaleCacheEntries` walks them looking for a `displayedUnit` — a preview parked
+  there would be released out from under the panel every five seconds.
+- It follows the `ShouldUseNativeVisualOnly` branch. In that mode the addon stops drawing and
+  Blizzard's own bars show through, and skipping it would misrepresent the default anchor
+  setting — the one users find hardest to reason about, and the reason the preview exists.
+
+`tests/preview_spec.lua` drives every anchor mode against both shield states, and separates
+the two paint paths by their caching behaviour: the native entry points clear the style cache
+and re-apply every render, the custom ones don't.
+
+### 7. The load bracket is frozen
 
 `LoadProbe.lua` reads the clock; `Benchmark.lua` reads it again and stores the difference.
 Those two statements exist to compare one build against another, which only works while both
