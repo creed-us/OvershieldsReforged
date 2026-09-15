@@ -9,7 +9,7 @@ ignore:
     - .prettierignore
     - README.md
     - ARCHITECTURE.md
-    - REFACTOR_PLAN.md
+    - UI_REDESIGN_PLAN.md
     - tests/*
     - Overshields.png
     - Shields.png

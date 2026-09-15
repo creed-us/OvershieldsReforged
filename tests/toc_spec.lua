@@ -27,6 +27,26 @@ local function LoadOrder()
 	return order
 end
 
+--- Every loadable entry in TOC order, .xml included.
+-- LoadOrder() sees only .lua files, which is enough for rules between our own files but
+-- blind to embeds.xml — and where the load probe sits relative to embeds.xml is the whole
+-- point of the probe.
+local function FullLoadOrder()
+	local path = load_addon.root .. "/" .. TOC
+	local file = assert(io.open(path), "could not open " .. path)
+
+	local order = {}
+	for line in file:lines() do
+		local entry = line:match("^%s*([%w_]+%.%a+)%s*$")
+		if entry then
+			order[#order + 1] = entry
+		end
+	end
+	file:close()
+
+	return order
+end
+
 local function IndexOf(order, name)
 	for index, entry in ipairs(order) do
 		if entry == name then
@@ -50,9 +70,39 @@ function TestTocLoadOrder:assertBefore(earlier, later, why)
 	lu.assertTrue(a < b, earlier .. " must load before " .. later .. ": " .. why)
 end
 
-function TestTocLoadOrder:testConstantsLoadsFirst()
-	lu.assertEquals(self.order[1], "Constants.lua",
-		"other files call ns.CreateFrame at load time to build their frames")
+--- Constants.lua is no longer literally first — LoadProbe.lua is — so assert the rule that
+-- actually matters instead of its old proxy: Constants must load before anything that calls
+-- ns.CreateFrame while the file is still executing.
+function TestTocLoadOrder:testConstantsLoadsBeforeFramesAreBuilt()
+	for _, dependant in ipairs({ "Hibernate.lua", "FrameRegistry.lua", "UpdateQueue.lua", "Benchmark.lua" }) do
+		self:assertBefore("Constants.lua", dependant,
+			dependant .. " calls ns.CreateFrame at load time to build its frame")
+	end
+end
+
+function TestTocLoadOrder:testLoadProbeOpensTheBracketAboveEmbeds()
+	local full = FullLoadOrder()
+
+	lu.assertEquals(full[1], "LoadProbe.lua",
+		"the load-time bracket has to start before anything else the client loads")
+
+	local probe, embeds = IndexOf(full, "LoadProbe.lua"), IndexOf(full, "embeds.xml")
+	lu.assertNotNil(embeds, "embeds.xml is missing from the TOC")
+	lu.assertTrue(probe < embeds,
+		"LoadProbe.lua must load before embeds.xml, or the measurement excludes the "
+		.. "libraries it exists to measure")
+end
+
+function TestTocLoadOrder:testBenchmarkClosesTheBracketLast()
+	lu.assertEquals(self.order[#self.order], "Benchmark.lua",
+		"the bracket must span every file the client loads for this addon")
+end
+
+function TestTocLoadOrder:testBenchmarkLoadsAfterDebug()
+	-- Debug.lua's TOC entry is alpha-gated, so in a release build it isn't there at all.
+	-- Benchmark.lua sitting below it keeps the measured span identical in both flavours.
+	self:assertBefore("Debug.lua", "Benchmark.lua",
+		"an alpha build must measure the same span as a release build, plus Debug.lua")
 end
 
 function TestTocLoadOrder:testInstrumentationLoadsBeforeDebug()
@@ -67,6 +117,8 @@ function TestTocLoadOrder:testCoreLoadsBeforeItsDependants()
 		"Options.lua defines methods on the global addon object at load time")
 	self:assertBefore("Core.lua", "ChatCommands.lua",
 		"ChatCommands.lua reads the global addon object at load time")
+	self:assertBefore("Core.lua", "Benchmark.lua",
+		"Benchmark.lua mirrors its readback onto the global addon object at load time")
 end
 
 TestEmbedsLoadOrder = {}

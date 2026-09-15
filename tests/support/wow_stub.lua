@@ -46,6 +46,10 @@ function M.Reset()
 	M.inRaid = false
 	M.inGroup = false
 	M.libs = {}
+	M.profileMs = 0
+	M.memoryKB = 0
+	M.memoryUpdates = 0
+	M.addOns = { "Overshields_Reforged" }
 
 	_G.UIParent = mock_frame.NewFrame({ name = "UIParent" })
 	_G.CompactPartyFrame = mock_frame.NewFrame({ name = "CompactPartyFrame" })
@@ -109,6 +113,27 @@ function M.Install()
 	_G.IsInRaid = function() return M.inRaid == true end
 	_G.IsInGroup = function() return M.inGroup == true end
 	_G.hooksecurefunc = function() end
+
+	-- The load probe's clock. Specs advance M.profileMs to simulate elapsed load time;
+	-- unlike GetTime this is milliseconds, and the addon only ever reads differences.
+	_G.debugprofilestop = function() return M.profileMs or 0 end
+
+	_G.GetBuildInfo = function() return "12.1.0", "60123", "Sep 12 2026", 120100 end
+	_G.time = os.time
+
+	-- Memory accounting. M.memoryUpdates lets a spec prove the addon refreshes the
+	-- client's figures before reading them, which is the easy half of this API to forget.
+	_G.UpdateAddOnMemoryUsage = function() M.memoryUpdates = M.memoryUpdates + 1 end
+	_G.GetAddOnMemoryUsage = function() return M.memoryKB or 0 end
+
+	_G.C_AddOns = {
+		GetNumAddOns = function() return #M.addOns end,
+		GetAddOnInfo = function(index) return M.addOns[index] end,
+		GetAddOnMetadata = function(_, field)
+			if field == "Version" then return "test-version" end
+			return nil
+		end,
+	}
 
 	-- Enough LibStub for Debug.lua and Options.lua to load. The Ace libraries are only
 	-- *called* from inside functions (SetupOptions, InitializeDatabase), never at load

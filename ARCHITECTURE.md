@@ -39,6 +39,7 @@ past that, it has probably taken on a second job.
 
 | File | Lines | The question it answers |
 |---|---|---|
+| `LoadProbe.lua` | 15 | when did this addon start loading? |
 | `Constants.lua` | 25 | which WoW globals do we alias for speed? |
 | `Instrumentation.lua` | 26 | who, if anyone, is listening to diagnostics? |
 | `Utilities.lua` | 31 | is this frame safe to touch; is this setting on? |
@@ -60,6 +61,7 @@ past that, it has probably taken on a second job.
 | `FrameDiscovery.lua` | 129 | which frames are worth processing? |
 | `AppearanceManager.lua` | 286 | how is a bar actually painted? |
 | `Debug.lua` | 410 | alpha-only counters and diagnostics window |
+| `Benchmark.lua` | 195 | what did this build cost to load, and how does that compare? |
 
 ## Rules that are easy to break by accident
 
@@ -71,13 +73,21 @@ by the time anything runs, every file has loaded.
 
 The exceptions are statements that execute *during load*:
 
-- **`Constants.lua` must load first.** Other files call `ns.CreateFrame(...)` at load time
-  to build their frames.
+- **`LoadProbe.lua` must be the very first entry, above `embeds.xml`.** It opens the
+  load-time bracket; starting any lower measures everything except the libraries. See
+  rule 5.
+- **`Constants.lua` must load before anything that builds a frame during load.** That is
+  `Hibernate.lua`, `FrameRegistry.lua`, `UpdateQueue.lua` and `Benchmark.lua`, which each
+  call `ns.CreateFrame(...)` in their main chunk. It no longer has to be *first*, only
+  ahead of those.
 - **`Instrumentation.lua` must load before `Debug.lua`.** `Debug.lua` attaches itself as
   the instrumentation sink at load time.
-- **`Core.lua` must load before `Options.lua` and `ChatCommands.lua`.** Both define methods
-  on the global `OvershieldsReforged`, which `Core.lua` creates via AceAddon. `Options.lua`
-  has no guard and fails hard if this is violated; a test asserts the TOC order.
+- **`Core.lua` must load before `Options.lua`, `ChatCommands.lua` and `Benchmark.lua`.**
+  All three define methods on the global `OvershieldsReforged`, which `Core.lua` creates via
+  AceAddon. `Options.lua` has no guard and fails hard if this is violated; a test asserts
+  the TOC order.
+- **`Benchmark.lua` must be the last entry**, below the alpha-gated `Debug.lua`, so that an
+  alpha build and a release build measure the same span.
 
 ### 2. Alpha-only code is stripped at packaging time
 
@@ -112,6 +122,27 @@ real sink.
 positioning *handlers*. Presentation and behaviour legitimately live apart, but the key
 sets must not drift — a label with no handler silently falls back to default positioning.
 `TestAnchorModeCoverage` fails if they diverge.
+
+### 5. The load bracket is frozen
+
+`LoadProbe.lua` reads the clock; `Benchmark.lua` reads it again and stores the difference.
+Those two statements exist to compare one build against another, which only works while both
+builds measure the same span — so **moving either end, or changing what sits between them,
+restarts the series and invalidates every sample already recorded.**
+
+Two consequences that are easy to trip over:
+
+- Neither probe may be wrapped in `--@alpha@`. Stripping them would remove the measurement
+  from exactly the builds worth measuring (rule 2), and the packaged release is what users
+  actually run.
+- Samples land in `OvershieldsReforgedBench`, a saved variable of its own, not in
+  `OvershieldsReforgedDB`. `/osr reset` nils the AceDB store, profile switches move data
+  around inside it, and the data layer itself is scheduled to change — a separate table
+  survives all three.
+
+The *readers* are not frozen. `ns.BenchMedian`, `ns.SummarizeBench` and
+`OvershieldsReforged:Bench()` only present what was already recorded, so changing how the
+numbers are displayed is safe; changing how they are measured is not.
 
 ## Accepted compromises
 

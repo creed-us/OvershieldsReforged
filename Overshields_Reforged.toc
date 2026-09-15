@@ -5,9 +5,11 @@
 ## Version: @project-version@
 ## IconTexture: Interface\ICONS\inv_shield_06
 ## X-Curse-Project-ID: 1245082
-## SavedVariables: OvershieldsReforgedDB
+## SavedVariables: OvershieldsReforgedDB, OvershieldsReforgedBench
 
 ## OptionalDeps: Ace3, LibSharedMedia-3.0
+
+LoadProbe.lua
 
 #@@no-lib-strip@@
 embeds.xml
@@ -36,3 +38,5 @@ AppearanceManager.lua
 #@alpha@
 Debug.lua
 #@end-alpha@
+
+Benchmark.lua
