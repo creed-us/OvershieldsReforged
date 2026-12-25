@@ -489,20 +489,27 @@ AceGUI:
 |---|---|---:|
 | Window shell | movable, scale, close, Escape, deferred construction | 150 |
 | Nav rail | four entries, page swap | 120 |
-| Section header + row layout | one helper both pages use | 80 |
+| Section header + row layout | one helper every page uses | 80 |
 | Toggle | | 80 |
-| Dropdown | button + menu, rows built on first open | 250 |
-| Texture-row template | a real strip of the texture, not a 16×32 inline icon | 60 |
-| Color swatch | wraps Blizzard's picker, alpha channel | 100 |
-| Slider | preview HP only in v1 | 80 |
+| Dropdown | thin wrapper over `MenuUtil`, plus texture-strip rows | 120 |
+| Color swatch | thin wrapper over `ColorPickerFrame:SetupColorPickerAndShow` | 50 |
+| Slider | preview health only in v1 | 80 |
 | Button / segmented control | | 130 |
 | Tooltip helper | | 50 |
-| Pixel snapping | one helper so edges stay crisp off-integer UI scales | 40 |
-| Preview surface | above | 250 |
+| Scroll container | `ScrollUtil` / `WowScrollBox` wiring | 60 |
+| Preview surface | §7, **built** in Phase 3 | — |
 | Pages (4) | data-driven row definitions | 400 |
 
-~1,800 lines across ~10 files under a new `UI/` directory, each under the ~300-line ceiling
-`ARCHITECTURE.md` sets. Replaces `Options.lua` (301) and `OptionsDropdowns.lua` (79).
+Roughly **1,300 lines** across ~10 files under a new `UI/` directory, each under the
+~300-line ceiling `ARCHITECTURE.md` sets. Replaces `Options.lua` (261) and
+`OptionsDropdowns.lua` (79).
+
+The estimate came down from ~1,800 after checking what the current client actually ships.
+`PixelUtil`, `MenuUtil`, `ColorPickerFrame:SetupColorPickerAndShow`, `ScrollUtil` /
+`WowScrollBox` and `UISpecialFrames` are all present and in wide use, and between them they
+cover the pixel-snapping helper, the dropdown and its menu, the colour picker, scrolling and
+Escape-to-close — the four most expensive rows in the original table. Most hand-built widget
+kits in this ecosystem predate those APIs; we don't have to.
 
 ### Deliberately not building
 
