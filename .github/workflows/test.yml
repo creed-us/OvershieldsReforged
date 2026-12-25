@@ -19,7 +19,7 @@ jobs:
             # unchecked. This catches a syntax error in any file before it reaches a client.
             - name: Syntax-check every Lua file
               run: |
-                  for f in *.lua tests/*.lua tests/support/*.lua tests/lib/*.lua; do
+                  for f in *.lua OldSettings/*.lua tests/*.lua tests/support/*.lua tests/lib/*.lua; do
                       lua -e "assert(loadfile('$f'))" || exit 1
                   done
 

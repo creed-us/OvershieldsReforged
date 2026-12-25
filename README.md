@@ -18,11 +18,11 @@ Run **/overshieldsreforged reset** or **/osr r** in your chat to reset all Overs
 
 ### Addon Manager
 
-Install from [CurseForge](https://www.curseforge.com/wow/addons/overshields-reforged).
+Install from [CurseForge](https://www.curseforge.com/wow/addons/overshieldsreforged).
 
 ### Manually
 
-Download the [latest release](https://github.com/creed-us/Overshields_Reforged/releases/latest) and extract the `.zip` to your AddOns folder.
+Download the [latest release](https://github.com/creed-us/OvershieldsReforged/releases/latest) and extract the `.zip` to your AddOns folder.
 
 ### Dependencies
 
@@ -44,4 +44,4 @@ Overshields Reforged is designed to work with the built-in Blizzard unit frames.
 
 ## License
 
-Overshields is released under the [MIT License.](https://github.com/creed-us/Overshields_Reforged/blob/main/LICENSE)
+Overshields Reforged is released under the [MIT License.](https://github.com/creed-us/OvershieldsReforged/blob/main/LICENSE)

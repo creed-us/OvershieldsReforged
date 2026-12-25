@@ -21,6 +21,7 @@ Settings.lua
 Instrumentation.lua
 Utilities.lua
 BarLifecycle.lua
+SettingsImport.lua
 Core.lua
 UnitContext.lua
 Hibernate.lua

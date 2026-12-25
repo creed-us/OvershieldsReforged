@@ -11,7 +11,7 @@ local load_addon = require("load_addon")
 
 local FILES = { "Constants.lua", "Addon.lua" }
 
-local ADDON_NAME = "Overshields_Reforged"
+local ADDON_NAME = "OvershieldsReforged"
 
 --- The frame Addon.lua registers its lifecycle events on.
 local function LifecycleFrame(wow_stub)
@@ -47,25 +47,25 @@ function TestPrint:setUp()
 	self.ns, self.wow_stub = Load()
 end
 
-function TestPrint:testMatchesTheFormatAceConsoleProduced()
+function TestPrint:testStartsWithTheReadableName()
 	OvershieldsReforged:Print("Version: 1.2.3")
 
 	lu.assertEquals(self.wow_stub.chatMessages[1],
-		"|cff33ff99" .. ADDON_NAME .. "|r: Version: 1.2.3")
+		"|cff33ff99Overshields Reforged|r: Version: 1.2.3")
 end
 
 function TestPrint:testJoinsMultipleArgumentsWithSpaces()
 	OvershieldsReforged:Print("Party:", "On")
 
 	lu.assertEquals(self.wow_stub.chatMessages[1],
-		"|cff33ff99" .. ADDON_NAME .. "|r: Party: On")
+		"|cff33ff99Overshields Reforged|r: Party: On")
 end
 
 function TestPrint:testStringifiesNonStrings()
 	OvershieldsReforged:Print(7, true)
 
 	lu.assertEquals(self.wow_stub.chatMessages[1],
-		"|cff33ff99" .. ADDON_NAME .. "|r: 7 true")
+		"|cff33ff99Overshields Reforged|r: 7 true")
 end
 
 function TestPrint:testDoesNotLeakArgumentsFromALongerPreviousCall()
@@ -74,7 +74,7 @@ function TestPrint:testDoesNotLeakArgumentsFromALongerPreviousCall()
 	OvershieldsReforged:Print("a", "b", "c")
 	OvershieldsReforged:Print("d")
 
-	lu.assertEquals(self.wow_stub.chatMessages[2], "|cff33ff99" .. ADDON_NAME .. "|r: d")
+	lu.assertEquals(self.wow_stub.chatMessages[2], "|cff33ff99Overshields Reforged|r: d")
 end
 
 -------------------------------------------------------------------------------
@@ -88,8 +88,8 @@ end
 function TestRegisterChatCommand:testWiresTheSlashTokenAndHandler()
 	OvershieldsReforged:RegisterChatCommand("osr", function() end)
 
-	lu.assertEquals(_G.SLASH_OVERSHIELDS_REFORGED_OSR1, "/osr")
-	lu.assertIsFunction(SlashCmdList.OVERSHIELDS_REFORGED_OSR)
+	lu.assertEquals(_G.SLASH_OVERSHIELDSREFORGED_OSR1, "/osr")
+	lu.assertIsFunction(SlashCmdList.OVERSHIELDSREFORGED_OSR)
 end
 
 function TestRegisterChatCommand:testCallsAFunctionHandlerWithTheAddonAsSelf()
@@ -98,7 +98,7 @@ function TestRegisterChatCommand:testCallsAFunctionHandlerWithTheAddonAsSelf()
 		seen.self, seen.input = self, input
 	end)
 
-	SlashCmdList.OVERSHIELDS_REFORGED_OSR("status")
+	SlashCmdList.OVERSHIELDSREFORGED_OSR("status")
 
 	lu.assertIs(seen.self, OvershieldsReforged)
 	lu.assertEquals(seen.input, "status")
@@ -114,7 +114,7 @@ function TestRegisterChatCommand:testResolvesAMethodNameAtCallTimeNotRegistratio
 		seen = input
 	end
 
-	SlashCmdList.OVERSHIELDS_REFORGED_OSR("version")
+	SlashCmdList.OVERSHIELDSREFORGED_OSR("version")
 
 	lu.assertEquals(seen, "version")
 end
@@ -122,7 +122,7 @@ end
 function TestRegisterChatCommand:testLowercasesTheSlashToken()
 	OvershieldsReforged:RegisterChatCommand("OSR", function() end)
 
-	lu.assertEquals(_G.SLASH_OVERSHIELDS_REFORGED_OSR1, "/osr")
+	lu.assertEquals(_G.SLASH_OVERSHIELDSREFORGED_OSR1, "/osr")
 end
 
 -------------------------------------------------------------------------------

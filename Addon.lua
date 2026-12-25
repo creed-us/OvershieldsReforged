@@ -22,9 +22,9 @@ OvershieldsReforged = addon
 -- Output
 -------------------------------------------------------------------------------
 
--- Matches what AceConsole produced, down to the colour code, so the chat output users
--- already recognise doesn't change: "|cff33ff99Overshields_Reforged|r: <args, space-joined>".
-local PRINT_PREFIX = "|cff33ff99" .. ADDON_NAME .. "|r:"
+-- The name in front of chat messages, in the color that AceConsole used. ADDON_NAME is the
+-- folder's name, which has no space.
+local PRINT_PREFIX = "|cff33ff99Overshields Reforged|r:"
 
 -- Reused rather than allocated per call, the way AceConsole did it. Bounded concat means
 -- entries left over from a longer previous call are never read.
@@ -48,7 +48,7 @@ end
 -- AceConsole keyed its SlashCmdList entries "ACECONSOLE_<COMMAND>", which is shared across
 -- every addon using the library and collides when two of them register the same command.
 -- Keying by our own name instead is strictly safer and costs nothing.
-local SLASH_KEY_PREFIX = "OVERSHIELDS_REFORGED_"
+local SLASH_KEY_PREFIX = "OVERSHIELDSREFORGED_"
 
 --- Registers a slash command.
 -- @param command Command word without the leading slash, e.g. "osr"

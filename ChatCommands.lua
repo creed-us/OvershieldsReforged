@@ -5,12 +5,13 @@ if not addon then
 	return
 end
 
-StaticPopupDialogs["OVERSHIELDS_REFORGED_RESET"] = {
+StaticPopupDialogs["OVERSHIELDSREFORGED_RESET"] = {
 	text = "This will reset all Overshields Reforged settings to default and reload the UI. Proceed?",
 	button1 = ACCEPT,
 	button2 = CANCEL,
 	OnAccept = function()
-		OvershieldsReforgedDB = nil
+		-- Not nil, or the settings from before the rename would be imported again.
+		OvershieldsReforgedDB = {}
 		ReloadUI()
 	end,
 	timeout = 0,
@@ -61,7 +62,7 @@ function addon:HandleSlashCommand(input)
 	end
 
 	if command == "reset" or command == "r" then
-        StaticPopup_Show("OVERSHIELDS_REFORGED_RESET")
+        StaticPopup_Show("OVERSHIELDSREFORGED_RESET")
         return
 	end
 

@@ -3,7 +3,7 @@ local AceConfig = LibStub("AceConfig-3.0")
 local AceConfigDialog = LibStub("AceConfigDialog-3.0")
 local AceDB = LibStub("AceDB-3.0")
 
-StaticPopupDialogs["OVERSHIELDS_REFORGED_RELOAD_ANCHOR"] = {
+StaticPopupDialogs["OVERSHIELDSREFORGED_RELOAD_ANCHOR"] = {
 	text = "It is recommended to reload the UI when changing anchoring behavior. Reload now?",
 	button1 = ACCEPT,
 	button2 = CANCEL,
@@ -206,7 +206,7 @@ function OvershieldsReforged:SetupOptions()
 						get = function() return ns.Settings.Get("anchorModeShielded") end,
 						set = function(_, value)
 							ns.Settings.Set("anchorModeShielded", value)
-							StaticPopup_Show("OVERSHIELDS_REFORGED_RELOAD_ANCHOR")
+							StaticPopup_Show("OVERSHIELDSREFORGED_RELOAD_ANCHOR")
 						end,
 					},
 					anchorModeOvershielded = {
@@ -220,7 +220,7 @@ function OvershieldsReforged:SetupOptions()
 						get = function() return ns.Settings.Get("anchorModeOvershielded") end,
 						set = function(_, value)
 							ns.Settings.Set("anchorModeOvershielded", value)
-							StaticPopup_Show("OVERSHIELDS_REFORGED_RELOAD_ANCHOR")
+							StaticPopup_Show("OVERSHIELDSREFORGED_RELOAD_ANCHOR")
 						end,
 					},
 				},

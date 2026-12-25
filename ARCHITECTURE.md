@@ -46,7 +46,8 @@ past that, it has probably taken on a second job.
 | `Instrumentation.lua` | 26 | who, if anyone, is listening to diagnostics? |
 | `Utilities.lua` | 31 | is this frame safe to touch; is this setting on? |
 | `BarLifecycle.lua` | 197 | how do we hand a frame back to Blizzard? |
-| `Core.lua` | 59 | the lifecycle methods, the Blizzard hook, event wiring |
+| `SettingsImport.lua` | 42 | how do settings survive the renamed folder? |
+| `Core.lua` | 62 | the lifecycle methods, the Blizzard hook, event wiring |
 | `UnitContext.lua` | 43 | is this unit party, raid, or pet? |
 | `Hibernate.lua` | 125 | should we be doing anything at all right now? |
 | `ShieldState.lua` | 63 | shielded, overshielded, or neither? |
@@ -56,7 +57,7 @@ past that, it has probably taken on a second job.
 | `GlowTextureCatalog.lua` | 58 | which glow textures do we offer? (data only) |
 | `OptionsDropdowns.lua` | 79 | what goes in the texture dropdowns, incl. LibSharedMedia? |
 | `Options.lua` | 261 | the AceConfig schema and database setup |
-| `ChatCommands.lua` | 107 | `/osr` handling |
+| `ChatCommands.lua` | 108 | `/osr` handling |
 | `FrameRegistry.lua` | 102 | which frames have bars, and how are they released? |
 | `UpdateQueue.lua` | 145 | batching, retries, and the OnUpdate driver |
 | `FrameUpdate.lua` | 203 | what does this one frame need? |
@@ -189,13 +190,29 @@ Two consequences that are easy to trip over:
   from exactly the builds worth measuring (rule 2), and the packaged release is what users
   actually run.
 - Samples land in `OvershieldsReforgedBench`, a saved variable of its own, not in
-  `OvershieldsReforgedDB`. `/osr reset` nils the AceDB store, profile switches move data
+  `OvershieldsReforgedDB`. `/osr reset` empties the AceDB store, profile switches move data
   around inside it, and the data layer itself is scheduled to change — a separate table
   survives all three.
 
 The *readers* are not frozen. `ns.BenchMedian`, `ns.SummarizeBench` and
 `OvershieldsReforged:Bench()` only present what was already recorded, so changing how the
 numbers are displayed is safe; changing how they are measured is not.
+
+### 8. `OldSettings` ships under the old folder name
+
+The addon's folder used to be called `Overshields_Reforged`. The game names the settings file
+after the folder and only reads it if that folder is installed, so a release contains a second,
+empty addon with the old name. `move-folders` in `.pkgmeta` puts it there. If someone updates by
+hand, its TOC also replaces the old one, so that the old version stops loading.
+
+`SettingsImport.lua` loads it once, when there are no settings under the new name.
+
+- `/osr reset` stores an empty table instead of nil. With nil, the next start would import the
+  old settings again.
+- Both TOCs need the same `Interface` and `SavedVariables` lines. `tests/toc_spec.lua` checks this.
+- After a few releases, remove the `OldSettings` folder, its `move-folders` entry,
+  `SettingsImport.lua` and their tests. Players who update later than that start with default
+  settings.
 
 ## Accepted compromises
 

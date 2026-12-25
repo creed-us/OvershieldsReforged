@@ -290,7 +290,7 @@ distorts the result:
 - **Same character, same quiet zone, same UI scale, same graphics settings.** A capital city
   full of other players is not a fixed environment.
 - **Keep the enabled addon list identical**, down to the individual addon. The baseline ran
-  with `Overshields_Reforged`, `!BugGrabber` and `BugSack`; changing that set moves which
+  with `OvershieldsReforged`, `!BugGrabber` and `BugSack`; changing that set moves which
   addon LibStub bills for a shared library, which shifts `memKB` for reasons unrelated to the
   change being measured. §6.6 works through the specific case.
 - **Record the client build number.** A patch landing mid-experiment voids the baseline.
@@ -397,7 +397,7 @@ to chase. If it stays high, something is retained across reloads and the caches 
 `FrameRegistry` — `absorbCache` and `overlayCache` are strong-keyed by frame, unlike the
 weak-keyed `styleCache` — are the first place to look.
 
-**The attribution is clean.** Run on a profile with only `Overshields_Reforged`,
+**The attribution is clean.** Run on a profile with only `OvershieldsReforged`,
 `!BugGrabber` and `BugSack` enabled. That matters because LibStub hands the first
 registration to whichever addon loads first, and addons load alphabetically — so anything
 `BugSack` claims first is billed to `BugSack`, not to us.
@@ -597,7 +597,7 @@ is testable without a single widget existing.
 - **Taint.** The panel is insecure code. It must never call a protected API, and nothing on
   it may run during combat lockdown. The existing `hooksecurefunc` taint is unrelated and
   unchanged.
-- **The reload popup.** `OVERSHIELDS_REFORGED_RELOAD_ANCHOR` recommends a reload on every
+- **The reload popup.** `OVERSHIELDSREFORGED_RELOAD_ANCHOR` recommends a reload on every
   anchor change. Before the new panel ships, find out whether that is still necessary —
   `BarLifecycle` restores native visuals and `_anchorMode` already forces repositioning, so
   it may be stale caution. Deleting it is a real UX win and belongs in Phase 4.

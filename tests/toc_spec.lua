@@ -8,7 +8,7 @@
 local lu = require("luaunit")
 local load_addon = require("load_addon")
 
-local TOC = "Overshields_Reforged.toc"
+local TOC = "OvershieldsReforged.toc"
 
 --- Returns the .lua entries of the TOC in load order, ignoring metadata and directives.
 local function LoadOrder()
@@ -181,6 +181,54 @@ function TestEmbedsLoadOrder:testAceGuiIsNotAlphaGated()
 	local alphaBlock = text:match("@alpha@.-AceGUI%-3%.0.-@end%-alpha@")
 	lu.assertNil(alphaBlock,
 		"AceGUI-3.0 must not be alpha-gated: AceConfigDialog needs it in every build")
+end
+
+TestNames = {}
+
+local function Read(name)
+	local file = assert(io.open(load_addon.root .. "/" .. name))
+	local text = file:read("*a")
+	file:close()
+	return text
+end
+
+function TestNames:testTheFolderNameIsTheSameEverywhere()
+	-- The game only finds an addon if its folder and TOC have the same name. The packager
+	-- takes the folder's name from .pkgmeta.
+	local folder = TOC:match("^(.+)%.toc$")
+
+	lu.assertEquals(Read(".pkgmeta"):match("package%-as:%s*(%S+)"), folder)
+	for path in Read(TOC):gmatch("Interface\\AddOns\\([^\\]+)\\") do
+		lu.assertEquals(path, folder)
+	end
+end
+
+function TestNames:testPlayersSeeTheNameWithASpace()
+	lu.assertEquals(Read(TOC):match("## Title:%s*([^\r\n]+)"), "Overshields Reforged")
+end
+
+TestOldSettings = {}
+
+-- The empty addon that carries settings over from the old folder name. See SettingsImport.lua.
+local OLD_TOC = "OldSettings/Overshields_Reforged.toc"
+
+function TestOldSettings:testHasTheSameSettingsAndInterfaceAsTheAddon()
+	-- An out-of-date addon isn't loaded, and a variable that isn't listed is lost.
+	local new, old = Read(TOC), Read(OLD_TOC)
+	for _, field in ipairs({ "SavedVariables", "Interface" }) do
+		local pattern = "## " .. field .. ":%s*([^\r\n]+)"
+		lu.assertNotNil(old:match(pattern))
+		lu.assertEquals(old:match(pattern), new:match(pattern))
+	end
+end
+
+function TestOldSettings:testLoadsOnlyWhenAsked()
+	lu.assertStrContains(Read(OLD_TOC), "## LoadOnDemand: 1")
+end
+
+function TestOldSettings:testIsPackagedUnderTheOldName()
+	lu.assertEquals(Read(".pkgmeta"):match("OvershieldsReforged/OldSettings:%s*(%S+)"), "Overshields_Reforged")
+	Read("OldSettings/" .. Read(OLD_TOC):match("\n([%w_]+%.lua)"))
 end
 
 TestTocCompleteness = {}

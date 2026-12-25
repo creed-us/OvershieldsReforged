@@ -1,0 +1,9 @@
+## Interface: 120100
+## Title: Overshields Reforged (Old Settings)
+## Notes: Carries your settings over to the renamed Overshields Reforged. You can delete this folder afterward.
+## Author: Mysticae-Proudmoore
+## Version: @project-version@
+## LoadOnDemand: 1
+## SavedVariables: OvershieldsReforgedDB, OvershieldsReforgedBench
+
+OldSettings.lua

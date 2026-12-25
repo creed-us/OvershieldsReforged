@@ -1,0 +1,2 @@
+-- Empty on purpose. This addon only exists so that the game reads the settings saved under the
+-- old folder name. SettingsImport.lua in the main addon loads it.

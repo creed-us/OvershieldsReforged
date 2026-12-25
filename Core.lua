@@ -4,11 +4,14 @@ local _, ns = ...
 -- methods it calls, plus the Blizzard hook and the event wiring.
 
 function OvershieldsReforged:OnInitialize()
+	ns.ImportOldSettings()
 	self:InitializeDatabase()
 	self:SetupOptions()
 end
 
 function OvershieldsReforged:OnEnable()
+	ns.ReportSettingsImport()
+
 	self:RegisterChatCommand("overshieldsreforged", "HandleSlashCommand")
 	self:RegisterChatCommand("osr", "HandleSlashCommand")
 

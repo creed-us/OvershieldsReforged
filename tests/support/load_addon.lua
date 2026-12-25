@@ -9,7 +9,7 @@ local wow_stub = require("wow_stub")
 
 local M = {}
 
-local ADDON_NAME = "Overshields_Reforged"
+local ADDON_NAME = "OvershieldsReforged"
 
 --- Repository root, relative to the current working directory.
 -- Set explicitly by the runner; the fallback covers being invoked from the repo root.

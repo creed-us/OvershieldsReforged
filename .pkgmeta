@@ -1,4 +1,4 @@
-package-as: Overshields_Reforged
+package-as: OvershieldsReforged
 
 ignore:
     - .github/*
@@ -15,6 +15,10 @@ ignore:
     - Shields.png
     - Behavior.png
     - icon.jpg
+
+# An empty addon with the old folder name, so that the game still reads the old settings.
+move-folders:
+    OvershieldsReforged/OldSettings: Overshields_Reforged
 
 enable-nolib-creation: yes
 

@@ -49,7 +49,8 @@ function M.Reset()
 	M.profileMs = 0
 	M.memoryKB = 0
 	M.memoryUpdates = 0
-	M.addOns = { "Overshields_Reforged" }
+	M.addOns = { "OvershieldsReforged" }
+	M.oldAddOns = {}
 	M.chatMessages = {}
 
 	_G.SlashCmdList = {}
@@ -148,7 +149,25 @@ function M.Install()
 			if field == "Version" then return "test-version" end
 			return nil
 		end,
+
+		-- Other installed addons, from M.oldAddOns: [folder] = { loadOnDemand, disabled,
+		-- broken = "REASON", load = function }. As in the game, a disabled addon can't be
+		-- loaded, and loading one runs it before LoadAddOn returns.
+		DoesAddOnExist = function(name) return M.oldAddOns[name] ~= nil end,
+		IsAddOnLoadOnDemand = function(name) return M.oldAddOns[name].loadOnDemand == true end,
+		EnableAddOn = function(name) M.oldAddOns[name].disabled = false end,
+		LoadAddOn = function(name)
+			local addon = M.oldAddOns[name]
+			local reason = addon.disabled and "DISABLED" or addon.broken
+			if reason then
+				return false, reason
+			end
+			addon.load()
+			return true
+		end,
 	}
+	_G.ADDON_LOAD_FAILED = "Couldn't load %s: %s"
+	_G.ADDON_INTERFACE_VERSION = "Out of date"
 
 	-- Enough LibStub for Debug.lua and Options.lua to load. The Ace libraries are only
 	-- *called* from inside functions (SetupOptions, InitializeDatabase), never at load
