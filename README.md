@@ -1,6 +1,6 @@
 # Overshields Reforged
 
-![Overshields Reforged logo: a shield inside a larger shield, split and welded by a bolt-shaped seam.](./docs/logo-with-name.png)
+![Overshields Reforged logo: a shield inside a larger shield, split and welded by a bolt-shaped seam.](https://raw.githubusercontent.com/creed-us/OvershieldsReforged/main/docs/logo-with-name.png)
 
 Overshields Reforged allows you to configure how shields & overshields appear on compact unit frames.
 
@@ -8,7 +8,7 @@ There are a couple of options: Color (including alpha/transparency), texture, an
 
 Works with Blizzard's **compact** raid/party/pet frames.
 
-![Overshields Reforged options panel visible, showcasing some of the options available.](./Overshields.png)
+![Overshields Reforged options panel visible, showcasing some of the options available.](https://raw.githubusercontent.com/creed-us/OvershieldsReforged/main/Overshields.png)
 
 ## How to Use
 
