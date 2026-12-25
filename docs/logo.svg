@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Overshields Reforged icon: a shield inside a larger shield, split and welded by a bolt-shaped seam">
+<defs>
+<mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"></rect><path d="M40 358 L286 292 L226 220 L472 154" fill="none" stroke="#000" stroke-width="50" stroke-linejoin="miter"></path></mask>
+<clipPath id="body"><path d="M256 40 L432 92 V250 C432 356 356 432 256 474 C156 432 80 356 80 250 V92 Z"></path></clipPath>
+</defs>
+<path fill="#000000" d="M256 60 L413 106.5 V250 C413 345 346 414 256 453 C166 414 99 345 99 250 V106.5 Z"></path>
+<g clip-path="url(#body)"><path d="M40 358 L286 292 L226 220 L472 154" fill="none" stroke="#000000" stroke-width="54" stroke-linejoin="miter"></path></g>
+<g mask="url(#cut)">
+<path fill="#6FBDF2" fill-rule="evenodd" d="M256 40 L432 92 V250 C432 356 356 432 256 474 C156 432 80 356 80 250 V92 Z M256 80 L118 121 V250 C118 335 176 396 256 432 C336 396 394 335 394 250 V121 Z"></path>
+<path fill="#F0F5F9" d="M256 108 L368 141 V250 C368 321 321 371 256 403 C191 371 144 321 144 250 V141 Z"></path>
+</g>
+<g clip-path="url(#body)"><path d="M40 358 L286 292 L226 220 L472 154" fill="none" stroke="#FF9433" stroke-width="24" stroke-linejoin="miter"></path></g>
+</svg>

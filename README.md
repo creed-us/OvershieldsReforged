@@ -1,5 +1,7 @@
 # Overshields Reforged
 
+![Overshields Reforged logo: a shield inside a larger shield, split and welded by a bolt-shaped seam.](./docs/logo-with-name.png)
+
 Overshields Reforged allows you to configure how shields & overshields appear on compact unit frames.
 
 There are a couple of options: Color (including alpha/transparency), texture, and blend mode. There are also behavioral options that affect which compact unit frames are modified/affected by Overshields Reforged, as well as shield positioning dropdowns for shielded and overshielded states.
