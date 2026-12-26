@@ -24,7 +24,7 @@ function TestToc:testTheFolderNameIsTheSameEverywhere()
 	-- The game only finds an addon if its folder and TOC have the same name. The packager takes the folder's name from
 	-- .pkgmeta.
 	lu.assertEquals(Read(".pkgmeta"):match("package%-as:%s*(%S+)"), "OvershieldsReforged")
-	for _, path in ipairs({ TOC, "UI/Looks.lua" }) do
+	for _, path in ipairs({ TOC, "UI/Window.lua" }) do
 		lu.assertEquals(Read(path):match("Interface\\+AddOns\\+([^\\]+)\\"), "OvershieldsReforged")
 	end
 end
@@ -38,11 +38,8 @@ function TestToc:testTheChangelogExists()
 	Read(assert(Read(".pkgmeta"):match("filename:%s*(%S+)")))
 end
 
-function TestToc:testThePicturesExist()
-	Read("icon.tga")
-	for name in Read("UI/Looks.lua"):gmatch('"(%w+%.tga)"') do
-		lu.assertEquals(#Read("Media/" .. name) % 4, 2, name .. " isn't an uncompressed 32-bit TGA")
-	end
+function TestToc:testTheIconIsAPictureThatTheGameCanLoad()
+	lu.assertEquals(#Read("icon.tga"), 18 + 64 * 64 * 4, "an uncompressed 32-bit TGA has 4 bytes for each pixel")
 end
 
 TestOldSettings = {}

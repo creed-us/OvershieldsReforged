@@ -68,9 +68,6 @@ ns.L = setmetatable({
 	-- Gear menu
 	OPTIONS = "Options",
 	WINDOW = "Window",
-	WINDOW_LOOK = "Look",
-	LOOK_retail = "Retail",
-	LOOK_camelot = "Camelot",
 	WINDOW_SIZE = "Size: %d%%",
 	REMEMBER_POSITION = "Remember Position",
 	LOCK_POSITION = "Lock Position",

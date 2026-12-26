@@ -170,17 +170,6 @@ end
 function Menus.Options(apply)
 	local window = Settings.window
 
-	local function AddRadios(parent, key, values, text)
-		for _, value in ipairs(values) do
-			parent:CreateRadio(text(value), function()
-				return window[key] == value
-			end, function()
-				window[key] = value
-				apply(key)
-			end)
-		end
-	end
-
 	local function AddToggle(root, key, text)
 		root:CreateCheckbox(text, function()
 			return window[key]
@@ -192,9 +181,6 @@ function Menus.Options(apply)
 
 	return function(root)
 		root:CreateTitle(L.WINDOW)
-		AddRadios(root:CreateButton(L.WINDOW_LOOK), "look", ns.LookOrder, function(look)
-			return L["LOOK_" .. look]
-		end)
 		AddSizeSlider(root, window, apply)
 		AddToggle(root, "rememberPosition", L.REMEMBER_POSITION)
 		AddToggle(root, "lockPosition", L.LOCK_POSITION)

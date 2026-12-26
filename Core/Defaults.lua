@@ -43,7 +43,6 @@ ns.Defaults = {
 
 --- What the options window starts with. These settings are shared by all characters.
 ns.WindowDefaults = {
-	look = "retail",
 	size = 100, -- percent
 	rememberPosition = false,
 	lockPosition = false,

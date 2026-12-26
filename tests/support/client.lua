@@ -36,15 +36,6 @@ local function AddTables()
 		end
 		return copy
 	end
-	CreateFromMixins = function(...)
-		local mixed = {}
-		for _, mixin in ipairs({ ... }) do
-			for key, value in pairs(mixin) do
-				mixed[key] = value
-			end
-		end
-		return mixed
-	end
 	strtrim = function(text)
 		return (text:gsub("^%s+", ""):gsub("%s+$", ""))
 	end
@@ -53,7 +44,6 @@ end
 local function AddUserInterface(client)
 	UIParent = Widgets.Create("Frame", nil, nil)
 	UISpecialFrames = {}
-	MenuStyle1Mixin = {}
 	MinimalSliderWithSteppersMixin = {
 		Label = { Left = 1, Right = 2, Top = 3, Min = 4, Max = 5 },
 		Event = { OnValueChanged = "OnValueChanged" },
@@ -192,7 +182,6 @@ function M.New()
 	local client = {
 		frames = {},
 		chat = {},
-		timers = {},
 		units = {}, -- [unit] = { health, max, absorb, heals }
 		inCombat = false, -- if true, amounts are secret
 		showsIncomingHeals = true,
@@ -225,11 +214,6 @@ function M.New()
 			hook(...)
 		end
 	end
-	C_Timer = {
-		After = function(_, callback)
-			table.insert(client.timers, callback)
-		end,
-	}
 	C_Texture = {
 		GetAtlasInfo = function(atlas)
 			return not client.missingAtlases[atlas] and { width = 16, height = 16 } or nil
@@ -308,14 +292,6 @@ function M.New()
 		client.Fire("ADDON_LOADED", ADDON_NAME)
 		client.Fire("PLAYER_LOGIN")
 		return client.ns
-	end
-
-	function client.RunTimers()
-		local timers = client.timers
-		client.timers = {}
-		for _, callback in ipairs(timers) do
-			callback()
-		end
 	end
 
 	--- Accepts the open question. `name` is what the player types into it.

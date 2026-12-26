@@ -16,7 +16,7 @@ In the order of the TOC:
 | `Core/SettingsImport.lua` | Settings from before the folder was renamed |
 | `Shields/ShieldBar.lua` | Draws the shield on one frame |
 | `Shields/Frames.lua` | Decides which of Blizzard's frames get a shield |
-| `UI/Looks.lua` | The window's controls, in the Retail and the Camelot look |
+| `UI/Controls.lua` | The window's dropdowns, checkboxes and color buttons |
 | `UI/Preview.lua` | The example frames in the window |
 | `UI/Menus.lua` | The window's menus and questions |
 | `UI/Window.lua` | The options window |

@@ -1,13 +1,13 @@
---- Tests for the options window, in both looks.
+--- Tests for the options window.
 
 local lu = require("luaunit")
 local client = require("client")
 local Widgets = require("widgets")
 
-local Window = {}
+TestWindow = {}
+local Window = TestWindow
 
 function Window:setUp()
-	OvershieldsReforgedDB = { window = { look = self.look } }
 	self.client = client.New()
 	self.ns = self.client.LogIn()
 	self.settings = self.ns.Settings
@@ -19,7 +19,7 @@ end
 
 function Window:Open()
 	self.ns.Window.Open()
-	self.window = _G["OvershieldsReforgedWindow_" .. self.settings.window.look]
+	self.window = OvershieldsReforgedWindow
 	return self.window
 end
 
@@ -79,7 +79,32 @@ end
 function Window:testEscapeClosesIt()
 	self:Open()
 
-	lu.assertEquals(UISpecialFrames, { "OvershieldsReforgedWindow_" .. self.look })
+	lu.assertEquals(UISpecialFrames, { "OvershieldsReforgedWindow" })
+end
+
+function Window:testShowsTheIconInTheCorner()
+	self:Open()
+
+	local icons = FindAll(self.window, function(region)
+		return region.texture == "Interface\\AddOns\\OvershieldsReforged\\icon.tga"
+	end)
+	lu.assertEquals(#icons, 1)
+	local x, y, width, height = Widgets.Rect(icons[1])
+	local left, bottom, portraitWidth, portraitHeight = Widgets.Rect(self.window:GetPortrait())
+	lu.assertTrue(x > left and x + width < left + portraitWidth)
+	lu.assertTrue(y > bottom and y + height < bottom + portraitHeight)
+end
+
+function Window:testOpensTheSameWindowAgain()
+	self:Open()
+	local count = #self.client.frames
+	self.ns.Window.Toggle()
+	lu.assertFalse(self.window:IsShown())
+
+	self.ns.Window.Toggle()
+
+	lu.assertTrue(self.window:IsShown())
+	lu.assertEquals(#self.client.frames, count)
 end
 
 function Window:testDropdownsShowTheSettings()
@@ -281,30 +306,6 @@ function Window:testThePreviewUsesTheSettings()
 	lu.assertEquals({ Part(Shields()[1]) }, { 38, 60 })
 end
 
-function Window:testSwitchingTheLookKeepsThePlaceAndTheSettings()
-	local other = self.look == "camelot" and "retail" or "camelot"
-	local old = self:Open()
-	old:ClearAllPoints()
-	old:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", 300, 700)
-
-	self:Gear():PlayerPicks("Look", other == "retail" and "Retail" or "Camelot")
-	self.client.RunTimers()
-
-	local new = _G["OvershieldsReforgedWindow_" .. other]
-	lu.assertFalse(old:IsShown())
-	lu.assertTrue(new:IsShown())
-	lu.assertEquals({ new:GetLeft(), new:GetTop() }, { 300, 700 })
-	lu.assertEquals(OvershieldsReforgedDB.window.look, other)
-end
-
-function Window:testAnUnknownLookFallsBack()
-	self.settings.window.look = "gone"
-
-	self.ns.Window.Open()
-
-	lu.assertTrue(OvershieldsReforgedWindow_retail:IsVisible())
-end
-
 function Window:testResizesAroundItsCenter()
 	self:Open()
 	local slider = self:Gear():PlayerOpens()
@@ -348,6 +349,17 @@ function Window:testTheSizeIsKept()
 
 	lu.assertEquals(self.window:GetScale(), 1.4)
 	lu.assertEquals(self:Gear():PlayerOpens().topText, "Size: 140%")
+end
+
+function Window:testUsesTheSavedSizeAfterLoggingIn()
+	-- 8.0.0 also saved a look, which doesn't exist anymore.
+	OvershieldsReforgedDB = { window = { look = "camelot", size = 120 } }
+	self.client = client.New()
+	self.ns = self.client.LogIn()
+
+	self:Open()
+
+	lu.assertEquals(self.window:GetScale(), 1.2)
 end
 
 --- Moves the window with the mouse.
@@ -422,9 +434,4 @@ function Window:testNothingOverlapsOrLeavesTheWindow()
 		end
 		boxes[index] = { x, y, w, h, name }
 	end
-end
-
-TestWindow, TestWindowRetail = { look = "camelot" }, { look = "retail" }
-for name, method in pairs(Window) do
-	TestWindow[name], TestWindowRetail[name] = method, method
 end

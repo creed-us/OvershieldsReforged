@@ -1,12 +1,14 @@
 local _, ns = ...
 
---- The options window. It is created when it is first opened, once for each look that is used.
+--- The options window. It is created when it is first opened.
 
 local Window = {}
 ns.Window = Window
 
 local L = ns.L
-local Menus, Settings, Textures = ns.Menus, ns.Settings, ns.Textures
+local Controls, Menus, Settings, Textures = ns.Controls, ns.Menus, ns.Settings, ns.Textures
+
+local NAME = "OvershieldsReforgedWindow"
 
 local WIDTH, HEIGHT = 560, 432
 local MARGIN = 20
@@ -16,8 +18,7 @@ local LABEL_WIDTH = 72
 local COLUMN_WIDTH = 214
 local OVERSHIELD_LEFT = WIDTH - MARGIN - COLUMN_WIDTH
 
-local windows = {} -- [look] = window
-local current -- the window that was opened last
+local current -- the window, once it was opened
 
 local function NewText(parent, font, x, y, text)
 	local fontString = parent:CreateFontString(nil, "ARTWORK", font)
@@ -69,14 +70,14 @@ local function PickColor(key)
 end
 
 --- Adds the controls between the preview and the line: a column for shields and one for overshields.
-local function AddLooks(window, look, top)
+local function AddLooks(window, top)
 	local overshieldOnly = {} -- what "Same Look for Both" turns off
 
 	local function AddChoice(x, row, colorKey, build)
-		local dropdown = look.NewDropdown(window, build)
+		local dropdown = Controls.NewDropdown(window, build)
 		local y = top - 20 - (row - 1) * ROW_HEIGHT
 		if colorKey then
-			local swatch = look.NewSwatch(window, function()
+			local swatch = Controls.NewSwatch(window, function()
 				PickColor(colorKey)
 			end)
 			swatch:SetPoint("TOPLEFT", x, y - 1)
@@ -112,10 +113,10 @@ local function AddLooks(window, look, top)
 end
 
 --- Adds checkboxes next to each other, starting at `x`. `options` is an array of { key, text, tooltip }.
-local function AddCheckboxes(window, look, x, y, options)
+local function AddCheckboxes(window, x, y, options)
 	for _, option in ipairs(options) do
 		local key, text, tooltip = unpack(option)
-		local checkbox = look.NewCheckbox(window, text, function(isChecked)
+		local checkbox = Controls.NewCheckbox(window, text, function(isChecked)
 			Settings.Set(key, isChecked)
 		end)
 		checkbox:SetPoint("LEFT", window, "TOPLEFT", x, y)
@@ -128,12 +129,12 @@ local function AddCheckboxes(window, look, x, y, options)
 end
 
 --- Adds the format and the position of the shield amount at the right edge. They are hidden while it is turned off.
-local function AddAmountOptions(window, look, y)
-	local position = look.NewDropdown(window, Menus.AmountPositions)
+local function AddAmountOptions(window, y)
+	local position = Controls.NewDropdown(window, Menus.AmountPositions)
 	position:SetWidth(110)
 	position:SetPoint("RIGHT", window, "TOPRIGHT", -MARGIN, y)
 	AddTooltip(position, L.AMOUNT_POSITION)
-	local format = look.NewDropdown(window, Menus.AmountFormats)
+	local format = Controls.NewDropdown(window, Menus.AmountFormats)
 	format:SetWidth(118)
 	format:SetPoint("RIGHT", position, "LEFT", -6, 0)
 	AddTooltip(format, L.AMOUNT_FORMAT)
@@ -229,27 +230,9 @@ end
 -- Opening
 -------------------------------------------------------------------------------
 
-local OpenWindow
-
---- Opens the window in the other look, at the same place.
-local function SwitchLook()
-	if not current:IsShown() then
-		return
-	end
-	local left, top = current:GetLeft(), current:GetTop()
-	current:Hide()
-	OpenWindow()
-	if left and top then
-		current:ClearAllPoints()
-		current:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
-	end
-end
-
 --- Called after a change in the gear menu.
 local function OnWindowOption(key)
-	if key == "look" then
-		C_Timer.After(0, SwitchLook) -- the menu belongs to the window and has to close first
-	elseif key == "size" then
+	if key == "size" then
 		Resize(current, Settings.window.size)
 	end
 	if KeepsPosition() then
@@ -259,21 +242,31 @@ local function OnWindowOption(key)
 	end
 end
 
-local function CreateWindow(lookName)
-	local look = ns.Looks[lookName]
-	local name = "OvershieldsReforgedWindow_" .. lookName
-	local window = look.NewWindow(name)
+--- Puts the addon's icon on a dark circle in the corner of the window.
+local function AddLogo(window)
+	window:SetPortraitToAsset("Interface\\Buttons\\WHITE8X8")
+	window:GetPortrait():SetVertexColor(0.05, 0.08, 0.12)
+	local icon = window.PortraitContainer:CreateTexture(nil, "OVERLAY", nil, 1)
+	icon:SetTexture("Interface\\AddOns\\OvershieldsReforged\\icon.tga")
+	icon:SetSize(48, 48)
+	icon:SetPoint("CENTER", window:GetPortrait(), 0, 1)
+end
+
+local function CreateWindow()
+	local window = CreateFrame("Frame", NAME, UIParent, "PortraitFrameTemplate")
+	window:Hide()
+	window:SetTitle(L.TITLE)
+	AddLogo(window)
 	window:SetSize(WIDTH, HEIGHT)
-	window:SetScale(Settings.window.size / 100)
 	window:SetFrameStrata("HIGH") -- so that it opens on top of the game's options
 	window:SetToplevel(true)
 	MakeMovable(window)
-	table.insert(UISpecialFrames, name) -- lets Escape close the window
+	table.insert(UISpecialFrames, NAME) -- lets Escape close the window
 	window.swatches, window.isColor, window.dropdowns, window.checkboxes = {}, {}, {}, {}
 
-	local gear = look.NewGear(window, Menus.Options(OnWindowOption))
+	local gear = Controls.NewGear(window, Menus.Options(OnWindowOption))
 	gear:SetPoint("TOPRIGHT", -MARGIN, -41)
-	local profiles = look.NewDropdown(window, Menus.Profiles)
+	local profiles = Controls.NewDropdown(window, Menus.Profiles)
 	profiles:SetWidth(170)
 	profiles:SetPoint("RIGHT", gear, "LEFT", -10, 0)
 	window.dropdowns[1] = profiles
@@ -281,30 +274,34 @@ local function CreateWindow(lookName)
 	profileLabel:SetPoint("RIGHT", profiles, "LEFT", -8, 0)
 	profileLabel:SetText(L.PROFILE)
 
-	local box = look.NewBox(window)
+	local box = CreateFrame("Frame", nil, window, "InsetFrameTemplate")
 	box:SetPoint("TOPLEFT", MARGIN, -72)
 	box:SetSize(WIDTH - MARGIN * 2, PREVIEW_HEIGHT)
 	window.DrawPreview = ns.Preview.Fill(box, WIDTH - MARGIN * 2, PREVIEW_HEIGHT)
 
-	window.overshieldOnly = AddLooks(window, look, -72 - PREVIEW_HEIGHT - 14)
+	window.overshieldOnly = AddLooks(window, -72 - PREVIEW_HEIGHT - 14)
 
-	local line = look.NewLine(window)
+	local line = window:CreateTexture(nil, "ARTWORK")
+	line:SetColorTexture(1, 1, 1, 0.15)
+	line:SetHeight(1)
 	line:SetPoint("TOPLEFT", MARGIN, -337)
 	line:SetPoint("TOPRIGHT", -MARGIN, -337)
-	AddCheckboxes(window, look, MARGIN, -357, {
+	AddCheckboxes(window, MARGIN, -357, {
 		{ "sameLook", L.SAME_LOOK },
 		{ "showAmount", L.SHOW_AMOUNT },
 	})
-	AddAmountOptions(window, look, -357)
+	AddAmountOptions(window, -357)
 	local showOn = NewText(window, "GameFontNormal", 0, 0, L.SHOW_ON)
 	showOn:ClearAllPoints()
 	showOn:SetPoint("LEFT", window, "TOPLEFT", MARGIN, -389)
-	AddCheckboxes(window, look, MARGIN + LABEL_WIDTH, -389, {
+	AddCheckboxes(window, MARGIN + LABEL_WIDTH, -389, {
 		{ "enableRaid", L.RAID },
 		{ "enableParty", L.GROUP, L.GROUP_TOOLTIP },
 		{ "enablePets", L.PETS },
 	})
-	local reset = look.NewButton(window, L.RESET_LOOK, function()
+	local reset = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
+	reset:SetText(L.RESET_LOOK)
+	reset:SetScript("OnClick", function()
 		Menus.Confirm(L.CONFIRM_RESET_LOOK, Settings.ResetLook)
 	end)
 	reset:SetSize(110, 22)
@@ -324,13 +321,8 @@ local function CreateWindow(lookName)
 	return window
 end
 
-function OpenWindow()
-	local look = Settings.window.look
-	if not ns.Looks[look] then
-		look = ns.WindowDefaults.look
-	end
-	windows[look] = windows[look] or CreateWindow(look)
-	current = windows[look]
+local function OpenWindow()
+	current = current or CreateWindow()
 	current:SetScale(Settings.window.size / 100)
 	Place(current)
 	current:Show()

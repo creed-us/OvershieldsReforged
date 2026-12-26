@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.0.1
+
+- Removed the Camelot look, which makes the addon much smaller.
+
 ## 8.0.0
 
 - New options window with a live preview. Type `/osr` to open it.

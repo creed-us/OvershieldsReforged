@@ -332,14 +332,6 @@ function Texture:SetHorizTile(isTiled)
 	self.horizTile = isTiled
 end
 
-function Texture:SetVertTile(isTiled)
-	self.vertTile = isTiled
-end
-
-function Texture:SetTextureSliceMargins(left, top, right, bottom)
-	self.slice = { left, top, right, bottom }
-end
-
 -- FontString -----------------------------------------------------------------
 
 function FontString:SetText(text)
@@ -523,35 +515,10 @@ end
 
 function Button:SetText(text)
 	if not self.label then
-		self.label = self:CreateFontString(nil, "ARTWORK", self.font or "GameFontNormal")
+		self.label = self:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 		self.label:SetPoint("CENTER")
 	end
 	self.label:SetText(text)
-end
-
-function Button:SetNormalFontObject(font)
-	self.font = font
-end
-
-function Button:SetHighlightFontObject() end
-
-function Button:SetPushedTextOffset() end
-
-function Button:SetNormalTexture(asset)
-	local texture = self:CreateTexture(nil, "ARTWORK")
-	texture:SetTexture(asset)
-	texture:SetAllPoints()
-end
-
-function Button:SetHighlightTexture(asset, blendMode)
-	self.highlight = self:CreateTexture(nil, "HIGHLIGHT")
-	self.highlight:SetTexture(asset)
-	self.highlight:SetBlendMode(blendMode or "BLEND")
-	self.highlight:SetAllPoints()
-end
-
-function Button:GetHighlightTexture()
-	return self.highlight
 end
 
 --- Clicks the button like the player does. The game doesn't have this function under this name.
@@ -567,24 +534,10 @@ end
 
 function CheckButton:SetChecked(isChecked)
 	self.isChecked = isChecked and true or false
-	if self.tick then
-		self.tick:SetShown(self.isChecked)
-	end
 end
 
 function CheckButton:GetChecked()
 	return self.isChecked
-end
-
-function CheckButton:SetCheckedTexture(asset)
-	self.tick = self:CreateTexture(nil, "ARTWORK")
-	self.tick:SetTexture(asset)
-	self.tick:SetAllPoints()
-	self.tick:SetShown(self.isChecked)
-end
-
-function CheckButton:GetCheckedTexture()
-	return self.tick
 end
 
 -- DropdownButton -------------------------------------------------------------
@@ -747,8 +700,19 @@ local TEMPLATES = {
 		function frame:SetTitle(text)
 			self.title = text
 		end
+		frame.PortraitContainer = Create("Frame", nil, frame)
+		frame.PortraitContainer:SetFrameLevel(400)
+		frame.PortraitContainer:SetSize(1, 1)
+		frame.PortraitContainer:SetPoint("TOPLEFT")
+		local portrait = frame.PortraitContainer:CreateTexture(nil, "OVERLAY")
+		portrait:SetSize(62, 62)
+		portrait:SetPoint("TOPLEFT", -5, 7)
+		portrait.isRound = true
+		function frame:GetPortrait()
+			return portrait
+		end
 		function frame:SetPortraitToAsset(asset)
-			self.portrait = asset
+			portrait:SetTexture(asset)
 		end
 	end,
 	InsetFrameTemplate = function(frame)

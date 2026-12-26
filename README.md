@@ -12,13 +12,12 @@ Blizzard's raid and group frames stop showing how large a shield is once a playe
 - A preview shows every change right away.
 - Optionally shows the shield amount as a number, short (58K) or in full, wherever you want it on the frame.
 - Profiles that you can share between characters.
-- Two window looks: Retail, and Camelot, inspired by World of Warcraft: Forever.
 
 ## How to Use
 
 Type **/osr**, or press **Esc** and go to **Options → AddOns → Overshields Reforged**.
 
-The gear in the window has the look, size and position of the window, and blending options for shields.
+The gear in the window has the size and position of the window, and blending options for shields.
 
 **/osr reset** deletes all profiles and starts over with the default settings.
 

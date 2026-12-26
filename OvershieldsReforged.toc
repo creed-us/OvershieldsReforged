@@ -19,7 +19,7 @@ Core\SettingsImport.lua
 Shields\ShieldBar.lua
 Shields\Frames.lua
 
-UI\Looks.lua
+UI\Controls.lua
 UI\Preview.lua
 UI\Menus.lua
 UI\Window.lua

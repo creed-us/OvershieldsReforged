@@ -32,7 +32,7 @@ function TestAddon:testOnlyCreatesTheGlobalsItNeeds()
 	table.sort(new)
 	lu.assertEquals(new, {
 		"OvershieldsReforgedDB",
-		"OvershieldsReforgedWindow_retail", -- the game closes windows with Escape by their global name
+		"OvershieldsReforgedWindow", -- the game closes windows with Escape by their global name
 		"SLASH_OVERSHIELDSREFORGED1",
 		"SLASH_OVERSHIELDSREFORGED2",
 	})
@@ -57,9 +57,9 @@ function TestAddon:testSlashCommandOpensAndClosesTheWindow()
 	self.client.LogIn()
 
 	SlashCmdList.OVERSHIELDSREFORGED("")
-	lu.assertTrue(OvershieldsReforgedWindow_retail:IsVisible())
+	lu.assertTrue(OvershieldsReforgedWindow:IsVisible())
 	SlashCmdList.OVERSHIELDSREFORGED(" Options ")
-	lu.assertFalse(OvershieldsReforgedWindow_retail:IsVisible())
+	lu.assertFalse(OvershieldsReforgedWindow:IsVisible())
 end
 
 function TestAddon:testResetAsksFirst()
@@ -96,7 +96,7 @@ function TestAddon:testTheGamesOptionsOpenTheWindow()
 		end
 	end
 
-	lu.assertTrue(OvershieldsReforgedWindow_retail:IsVisible())
+	lu.assertTrue(OvershieldsReforgedWindow:IsVisible())
 end
 
 function TestAddon:testEveryTextExists()
