@@ -33,6 +33,11 @@ function TestToc:testPlayersSeeTheNameWithASpace()
 	lu.assertEquals(Read(TOC):match("## Title:%s*([^\r\n]+)"), "Overshields Reforged")
 end
 
+function TestToc:testTheChangelogExists()
+	-- Without it, the packager publishes the commit messages instead.
+	Read(assert(Read(".pkgmeta"):match("filename:%s*(%S+)")))
+end
+
 function TestToc:testThePicturesExist()
 	Read("icon.tga")
 	for name in Read("UI/Looks.lua"):gmatch('"(%w+%.tga)"') do

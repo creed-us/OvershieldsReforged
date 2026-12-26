@@ -1,7 +1,5 @@
 # Overshields Reforged
 
-![Overshields Reforged logo: a shield inside a larger shield, split and welded by a bolt-shaped seam.](https://raw.githubusercontent.com/creed-us/OvershieldsReforged/main/docs/logo-with-name.png)
-
 Blizzard's raid and group frames stop showing how large a shield is once a player is near full health. Overshields Reforged always shows it, even at full health, and lets you choose how shields look.
 
 ![The options window of Overshields Reforged.](https://raw.githubusercontent.com/creed-us/OvershieldsReforged/main/Overshields.png)
@@ -28,7 +26,7 @@ The gear in the window has the look, size and position of the window, and blendi
 
 Install it from [CurseForge](https://www.curseforge.com/wow/addons/overshieldsreforged) with an addon manager, or download the [latest release](https://github.com/creed-us/OvershieldsReforged/releases/latest) and extract it to your AddOns folder.
 
-No other addons are needed. For more textures, install [SharedMedia](https://www.curseforge.com/wow/addons/sharedmedia) or another addon that comes with LibSharedMedia. Its textures are then listed along with the others.
+No other addons are needed. For more textures, install [SharedMedia](https://www.curseforge.com/wow/addons/sharedmedia) or another addon that comes with LibSharedMedia.
 
 ## FAQ
 

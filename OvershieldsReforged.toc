@@ -1,4 +1,4 @@
-## Interface: 120100
+## Interface: 120107
 ## Title: Overshields Reforged
 ## Notes: Shows shields like Power Word: Shield on raid and group frames, even at full health.
 ## Author: Mysticae-Proudmoore
