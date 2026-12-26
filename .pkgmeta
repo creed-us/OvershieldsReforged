@@ -20,33 +20,3 @@ ignore:
 # An empty addon with the old folder name, so that the game still reads the old settings.
 move-folders:
     OvershieldsReforged/OldSettings: Overshields_Reforged
-
-enable-nolib-creation: yes
-
-no-lib-strip:
-    - embeds.xml
-
-externals:
-    Libs/CallbackHandler-1.0:
-        url: https://repos.curseforge.com/wow/callbackhandler/trunk/CallbackHandler-1.0
-        tag: latest
-
-    Libs/LibStub:
-        url: https://repos.curseforge.com/wow/libstub/trunk
-        tag: latest
-
-    Libs/AceConfig-3.0:
-        url: https://repos.curseforge.com/wow/ace3/trunk/AceConfig-3.0
-        tag: latest
-
-    Libs/AceDB-3.0:
-        url: https://repos.curseforge.com/wow/ace3/trunk/AceDB-3.0
-        tag: latest
-
-    Libs/AceDBOptions-3.0:
-        url: https://repos.curseforge.com/wow/ace3/trunk/AceDBOptions-3.0
-        tag: latest
-
-    Libs/AceGUI-3.0:
-        url: https://repos.curseforge.com/wow/ace3/trunk/AceGUI-3.0
-        tag: latest

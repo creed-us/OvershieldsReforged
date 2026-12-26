@@ -4,6 +4,6 @@
 ## Author: Mysticae-Proudmoore
 ## Version: @project-version@
 ## LoadOnDemand: 1
-## SavedVariables: OvershieldsReforgedDB, OvershieldsReforgedBench
+## SavedVariables: OvershieldsReforgedDB
 
 OldSettings.lua

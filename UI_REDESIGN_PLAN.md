@@ -1,5 +1,7 @@
 # UI & Options Redesign Plan
 
+**This plan is complete and kept for reference only.** The addon now has its own options window, and all libraries are gone. The shield code was rewritten too, which the plan didn't include. The files and commands named below no longer exist. See `ARCHITECTURE.md` for how the addon works now.
+
 A plan for replacing the options surface, a decision matrix for the Ace3 dependency, and a
 scoped proposal for diagnostics. Read `ARCHITECTURE.md` first — this document assumes its
 vocabulary and keeps its rules.

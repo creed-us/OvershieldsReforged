@@ -1,54 +1,23 @@
---- Test suite entry point.
---
--- Run from the repository root:
+--- Runs all specs. From the repository root:
 --     lua tests/run_tests.lua
 --
--- Any Lua 5.1+ interpreter works; CI pins 5.1 to match the client's embedded runtime.
--- Specs are listed explicitly rather than discovered, because portable directory listing
--- isn't available in plain Lua. Add new spec files to SPECS below.
+-- To run some of them, add a pattern: lua tests/run_tests.lua -p TestWindow
+-- Plain Lua can't list a directory, so new spec files have to be added to SPECS.
 
 local SPECS = {
 	"toc_spec",
-	"addon_spec",
-	"unitcontext_spec",
-	"shieldstate_spec",
-	"anchorstrategy_spec",
-	"utilities_spec",
-	"instrumentation_spec",
 	"settings_spec",
 	"settingsimport_spec",
-	"benchmark_spec",
-	"debug_sink_spec",
-	"glowtexturecatalog_spec",
-	"profilemigration_spec",
-	"optionsdropdowns_spec",
-	"frameregistry_spec",
-	"updatequeue_spec",
-	"frameupdate_spec",
-	"framediscovery_spec",
-	"pipeline_integration_spec",
-	"barlifecycle_spec",
-	"appearancemanager_spec",
-	"preview_spec",
+	"textures_spec",
+	"shields_spec",
+	"window_spec",
+	"addon_spec",
 }
 
-local script = ((type(arg) == "table" and arg[0]) or "tests/run_tests.lua"):gsub("\\", "/")
-local testsDir = script:match("^(.*)/[^/]+$") or "."
-
-package.path = table.concat({
-	testsDir .. "/?.lua",
-	testsDir .. "/lib/?.lua",
-	testsDir .. "/support/?.lua",
-	package.path,
-}, ";")
-
-local load_addon = require("load_addon")
-load_addon.root = load_addon.DetectRoot()
+package.path = "tests/?.lua;tests/lib/?.lua;tests/support/?.lua;" .. package.path
 
 local luaunit = require("luaunit")
-
 for _, spec in ipairs(SPECS) do
 	require(spec)
 end
-
 os.exit(luaunit.LuaUnit.run())

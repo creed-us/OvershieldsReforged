@@ -1,25 +1,15 @@
 --- Tests for carrying settings over from the old folder name.
 --
--- They play through whole sessions: the game reads the settings files, the addon starts, and the
--- files are written again at logout. `self.files` stands for the files on disk, by folder name.
+-- They play through whole sessions: the game reads the settings files, the addon starts, and the files are written
+-- again at logout. `self.files` stands for the files on disk, by folder name.
 
 local lu = require("luaunit")
-local load_addon = require("load_addon")
-
-local FILES = { "Constants.lua", "Addon.lua", "SettingsImport.lua", "Core.lua", "ChatCommands.lua" }
+local client = require("client")
 
 local NEW, OLD = "OvershieldsReforged", "Overshields_Reforged"
-local VARIABLES = { "OvershieldsReforgedDB", "OvershieldsReforgedBench" }
 
-local function Copy(value)
-	if type(value) ~= "table" then
-		return value
-	end
-	local copy = {}
-	for key, child in pairs(value) do
-		copy[key] = Copy(child)
-	end
-	return copy
+local function Saved(texture)
+	return { profiles = { Default = { absorbTexture = texture } } }
 end
 
 TestSettingsImport = {}
@@ -36,59 +26,43 @@ function TestSettingsImport:setUp()
 end
 
 function TestSettingsImport:tearDown()
-	for _, name in ipairs(VARIABLES) do
-		_G[name] = nil
-	end
+	OvershieldsReforgedDB = nil
 end
 
 --- The game runs the settings file of an addon when it loads that addon.
 function TestSettingsImport:Read(folder)
 	self.loaded[folder] = true
-	for _, name in ipairs(self.files[folder] and VARIABLES or {}) do
-		_G[name] = Copy(self.files[folder][name])
+	if self.files[folder] then
+		OvershieldsReforgedDB = CopyTable(self.files[folder])
 	end
 end
 
 function TestSettingsImport:LogIn()
-	self:tearDown()
+	OvershieldsReforgedDB = nil
 	self.loaded = {}
-
-	local _, wow_stub = load_addon.NewNamespace(FILES)
-	wow_stub.oldAddOns[OLD] = self.oldAddOnInstalled and self.oldAddOn or nil
-
-	-- As AceDB does: use the saved table, or start a new one.
-	function OvershieldsReforged:InitializeDatabase()
-		OvershieldsReforgedDB = OvershieldsReforgedDB or {}
-	end
-	function OvershieldsReforged:SetupOptions() end
-
+	self.client = client.New()
+	self.client.oldAddOns[OLD] = self.oldAddOnInstalled and self.oldAddOn or nil
 	self:Read(NEW)
-	for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN" }) do
-		for _, frame in ipairs(wow_stub.createdFrames) do
-			if frame.events and frame.events[event] then
-				frame:FireEvent(event, NEW)
-			end
-		end
-	end
-	self.messages = wow_stub.chatMessages
+	self.ns = self.client.LogIn()
+	self.messages = self.client.chat
 end
 
 function TestSettingsImport:LogOut()
 	for folder in pairs(self.loaded) do
-		self.files[folder] = {}
-		for _, name in ipairs(VARIABLES) do
-			self.files[folder][name] = Copy(_G[name])
-		end
+		self.files[folder] = CopyTable(OvershieldsReforgedDB)
 	end
 end
 
+function TestSettingsImport:Texture()
+	return self.ns.Settings.profile.absorbTexture
+end
+
 function TestSettingsImport:testTheFirstLoginAfterTheRenameKeepsTheSettings()
-	self.files[OLD] = { OvershieldsReforgedDB = { color = "blue" }, OvershieldsReforgedBench = { 1, 2 } }
+	self.files[OLD] = Saved("a\\blue")
 
 	self:LogIn()
 
-	lu.assertEquals(OvershieldsReforgedDB, { color = "blue" })
-	lu.assertEquals(OvershieldsReforgedBench, { 1, 2 })
+	lu.assertEquals(self:Texture(), "a\\blue")
 	lu.assertEquals(self.messages, {
 		"|cff33ff99Overshields Reforged|r: Your settings were carried over. "
 			.. "You can delete the Overshields_Reforged folder.",
@@ -96,52 +70,48 @@ function TestSettingsImport:testTheFirstLoginAfterTheRenameKeepsTheSettings()
 end
 
 function TestSettingsImport:testLaterLoginsUseTheNewSettingsAndSayNothing()
-	self.files[OLD] = { OvershieldsReforgedDB = { color = "blue" } }
+	self.files[OLD] = Saved("a\\blue")
 	self:LogIn()
 	self:LogOut()
 
 	self:LogIn()
-	OvershieldsReforgedDB.color = "red"
+	self.ns.Settings.Set("absorbTexture", "a\\red")
 	self:LogOut()
 	self:LogIn()
 
-	lu.assertEquals(OvershieldsReforgedDB, { color = "red" })
+	lu.assertEquals(self:Texture(), "a\\red")
 	lu.assertNil(self.loaded[OLD], "the old folder has to be loaded only once")
 	lu.assertEquals(self.messages, {})
 end
 
 function TestSettingsImport:testTheOldFolderCanBeDeletedAfterward()
-	self.files[OLD] = { OvershieldsReforgedDB = { color = "blue" } }
+	self.files[OLD] = Saved("a\\blue")
 	self:LogIn()
 	self:LogOut()
 
 	self.oldAddOnInstalled = false
 	self:LogIn()
 
-	lu.assertEquals(OvershieldsReforgedDB, { color = "blue" })
+	lu.assertEquals(self:Texture(), "a\\blue")
 end
 
 function TestSettingsImport:testResettingDoesNotBringTheOldSettingsBack()
-	self.files[OLD] = { OvershieldsReforgedDB = { color = "blue" } }
+	self.files[OLD] = Saved("a\\blue")
 	self:LogIn()
+
+	SlashCmdList.OVERSHIELDSREFORGED("reset")
+	self.client.Accept()
 	self:LogOut()
 	self:LogIn()
 
-	_G.ReloadUI = function()
-		self:LogOut()
-		self:LogIn()
-	end
-	StaticPopupDialogs.OVERSHIELDSREFORGED_RESET.OnAccept()
-	_G.ReloadUI = nil
-
-	lu.assertEquals(OvershieldsReforgedDB, {})
+	lu.assertEquals(self:Texture(), self.ns.Defaults.absorbTexture)
 	lu.assertEquals(self.messages, {})
 end
 
 function TestSettingsImport:testANewPlayerSeesNothing()
 	self:LogIn()
 
-	lu.assertEquals(OvershieldsReforgedDB, {})
+	lu.assertEquals(self.ns.Settings.profile, self.ns.Defaults)
 	lu.assertEquals(self.messages, {})
 end
 
@@ -150,21 +120,21 @@ function TestSettingsImport:testStartsWithoutTheOldFolder()
 
 	self:LogIn()
 
-	lu.assertEquals(OvershieldsReforgedDB, {})
+	lu.assertEquals(self.ns.Settings.profile, self.ns.Defaults)
 	lu.assertEquals(self.messages, {})
 end
 
 function TestSettingsImport:testWorksIfTheOldVersionWasDisabled()
-	self.files[OLD] = { OvershieldsReforgedDB = { color = "blue" } }
+	self.files[OLD] = Saved("a\\blue")
 	self.oldAddOn.disabled = true
 
 	self:LogIn()
 
-	lu.assertEquals(OvershieldsReforgedDB, { color = "blue" })
+	lu.assertEquals(self:Texture(), "a\\blue")
 end
 
 function TestSettingsImport:testNeverLoadsARealOldVersion()
-	self.files[OLD] = { OvershieldsReforgedDB = { color = "blue" } }
+	self.files[OLD] = Saved("a\\blue")
 	self.oldAddOn.loadOnDemand = false
 
 	self:LogIn()
@@ -173,7 +143,7 @@ function TestSettingsImport:testNeverLoadsARealOldVersion()
 end
 
 function TestSettingsImport:testSaysWhyTheOldSettingsCouldNotBeLoaded()
-	self.files[OLD] = { OvershieldsReforgedDB = { color = "blue" } }
+	self.files[OLD] = Saved("a\\blue")
 	self.oldAddOn.broken = "INTERFACE_VERSION"
 
 	self:LogIn()

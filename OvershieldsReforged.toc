@@ -1,46 +1,28 @@
 ## Interface: 120100
 ## Title: Overshields Reforged
-## Notes: Simple addon made to improve the default UI's damage absorption bars (like those shown for Power Word: Shield) so they always tell how much damage absorption is left, even when at full HP.
+## Notes: Shows shields like Power Word: Shield on raid and group frames, even at full health.
 ## Author: Mysticae-Proudmoore
 ## Version: @project-version@
 ## IconTexture: Interface\AddOns\OvershieldsReforged\icon.tga
 ## X-Curse-Project-ID: 1245082
-## SavedVariables: OvershieldsReforgedDB, OvershieldsReforgedBench
+## SavedVariables: OvershieldsReforgedDB
+## OptionalDeps: LibSharedMedia-3.0
 
-## OptionalDeps: Ace3, LibSharedMedia-3.0
+Locales\enUS.lua
 
-LoadProbe.lua
+Core\Defaults.lua
+Shields\Textures.lua
+Shields\Amount.lua
+Core\Settings.lua
+Core\SettingsImport.lua
 
-#@@no-lib-strip@@
-embeds.xml
-#@@end-no-lib-strip@@
+Shields\ShieldBar.lua
+Shields\Frames.lua
 
-Constants.lua
-Addon.lua
-Settings.lua
-Instrumentation.lua
-Utilities.lua
-BarLifecycle.lua
-SettingsImport.lua
-Core.lua
-UnitContext.lua
-Hibernate.lua
-ShieldState.lua
-AnchorStrategy.lua
-ProfileDefaults.lua
-ProfileMigration.lua
-GlowTextureCatalog.lua
-OptionsDropdowns.lua
-Options.lua
-ChatCommands.lua
-FrameRegistry.lua
-UpdateQueue.lua
-FrameUpdate.lua
-FrameDiscovery.lua
-AppearanceManager.lua
-Preview.lua
-#@alpha@
-Debug.lua
-#@end-alpha@
+UI\Looks.lua
+UI\Preview.lua
+UI\Menus.lua
+UI\Window.lua
+UI\GameOptions.lua
 
-Benchmark.lua
+Core\Addon.lua

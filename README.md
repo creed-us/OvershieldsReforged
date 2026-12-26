@@ -2,48 +2,50 @@
 
 ![Overshields Reforged logo: a shield inside a larger shield, split and welded by a bolt-shaped seam.](https://raw.githubusercontent.com/creed-us/OvershieldsReforged/main/docs/logo-with-name.png)
 
-Overshields Reforged allows you to configure how shields & overshields appear on compact unit frames.
+Blizzard's raid and group frames stop showing how large a shield is once a player is near full health. Overshields Reforged always shows it, even at full health, and lets you choose how shields look.
 
-There are a couple of options: Color (including alpha/transparency), texture, and blend mode. There are also behavioral options that affect which compact unit frames are modified/affected by Overshields Reforged, as well as shield positioning dropdowns for shielded and overshielded states.
+![The options window of Overshields Reforged.](https://raw.githubusercontent.com/creed-us/OvershieldsReforged/main/Overshields.png)
 
-Works with Blizzard's **compact** raid/party/pet frames.
+## Features
 
-![Overshields Reforged options panel visible, showcasing some of the options available.](https://raw.githubusercontent.com/creed-us/OvershieldsReforged/main/Overshields.png)
+- Shows the full size of shields on Blizzard's raid frames and raid-style group frames, and on pet frames if you want.
+- Separate looks for shields and overshields, or the same look for both. An overshield is a shield that is larger than the missing health.
+- Choose the color, transparency, bar, pattern and glow, and where the shield is drawn: after health, over health, or from either side of the frame.
+- A preview shows every change right away.
+- Optionally shows the shield amount as a number, short (58K) or in full, wherever you want it on the frame.
+- Profiles that you can share between characters.
+- Two window looks: Retail, and Camelot, inspired by World of Warcraft: Forever.
 
 ## How to Use
 
-Run **/overshieldsreforged options** or **/osr o** in your chat or press **Esc** and go to **Options → AddOns → Overshields Reforged**.
+Type **/osr**, or press **Esc** and go to **Options → AddOns → Overshields Reforged**.
 
-Run **/overshieldsreforged reset** or **/osr r** in your chat to reset all Overshields Reforged options. _This is recommended for users updating to the Midnight version._
+The gear in the window has the look, size and position of the window, and blending options for shields.
+
+**/osr reset** deletes all profiles and starts over with the default settings.
 
 ## Installation
 
-### Addon Manager
+Install it from [CurseForge](https://www.curseforge.com/wow/addons/overshieldsreforged) with an addon manager, or download the [latest release](https://github.com/creed-us/OvershieldsReforged/releases/latest) and extract it to your AddOns folder.
 
-Install from [CurseForge](https://www.curseforge.com/wow/addons/overshieldsreforged).
-
-### Manually
-
-Download the [latest release](https://github.com/creed-us/OvershieldsReforged/releases/latest) and extract the `.zip` to your AddOns folder.
-
-### Dependencies
-
-It is recommended to install [LibSharedMedia](https://www.curseforge.com/wow/addons/libsharedmedia-3-0) (LSM) & [SharedMedia](https://www.curseforge.com/wow/addons/sharedmedia) to have access to extra texture options. Overshields Reforged does not add any statusbar or spark textures, but it will make use of any textures made available through LSM, in addition to those already available through the client.
+No other addons are needed. For more textures, install [SharedMedia](https://www.curseforge.com/wow/addons/sharedmedia) or another addon that comes with LibSharedMedia. Its textures are then listed along with the others.
 
 ## FAQ
 
-### Why is Overshields Reforged not working?
+### Why don't I see any shields?
 
-Overshields Reforged requires the "Display Incoming Heals" option to be enabled in order to function. This option allows the game to provide the necessary events for the addon to update the shield overlays. To enable the "Display Incoming Heals" option, press **Esc** and go to **Options > Interface > Raid Frames**. Check the box for **Display Incoming Heals**. Alternatively, you can enable it via the following console command:
+The game only shows shields if **Display Incoming Heals** is turned on. Press **Esc**, go to **Options → Interface → Raid Frames** and check it. You can also type:
 
 ```
-/console predictedHealth 1
+/console raidFramesDisplayIncomingHeals 1
 ```
 
-### Does Overshields Reforged work with custom unit frame addons?
+In a group of five, the addon needs raid-style frames. Turn on **Use Raid-Style Party Frames** in Edit Mode.
 
-Overshields Reforged is designed to work with the built-in Blizzard unit frames. Custom unit frame addons - such as HealBot, VuhDo, Cell - may not be affected by this addon. Functionality should not be expected, and support for custom unit frame addons will not be provided or fixed, as it goes beyond the scope of this addon, and many unit frame addons provide their own methods of modifying the display of shields and overshields.
+### Does it work with other unit frame addons?
+
+No. It only changes Blizzard's own frames. Addons like Cell, HealBot and VuhDo draw their own frames and have their own options for shields.
 
 ## License
 
-Overshields Reforged is released under the [MIT License.](https://github.com/creed-us/OvershieldsReforged/blob/main/LICENSE)
+Overshields Reforged is released under the [MIT License](https://github.com/creed-us/OvershieldsReforged/blob/main/LICENSE).

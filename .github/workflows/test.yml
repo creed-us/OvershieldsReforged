@@ -15,12 +15,10 @@ jobs:
               with:
                   luaVersion: "5.1"
 
-            # The suite only parses files its specs load, which leaves most of the addon
-            # unchecked. This catches a syntax error in any file before it reaches a client.
             - name: Syntax-check every Lua file
               run: |
-                  for f in *.lua OldSettings/*.lua tests/*.lua tests/support/*.lua tests/lib/*.lua; do
-                      lua -e "assert(loadfile('$f'))" || exit 1
+                  for file in $(git ls-files '*.lua'); do
+                      lua -e "assert(loadfile('$file'))" || exit 1
                   done
 
             - name: Run unit tests
