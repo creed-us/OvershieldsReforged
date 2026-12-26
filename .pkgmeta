@@ -13,13 +13,9 @@ ignore:
     - .prettierignore
     - README.md
     - CHANGELOG.md
-    - ARCHITECTURE.md
-    - UI_REDESIGN_PLAN.md
     - docs/*
     - tests/*
     - Overshields.png
-    - Shields.png
-    - Behavior.png
     - icon.png
 
 # An empty addon with the old folder name, so that the game still reads the old settings.
